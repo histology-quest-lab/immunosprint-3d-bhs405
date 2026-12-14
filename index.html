@@ -79,7 +79,7 @@
     .pad-btn:active { background: #bae6fd; transform: scale(0.94); }
 
     .overlay {
-      position: fixed; inset: 0; z-index: 20; background: rgba(224,242,254,0.78); backdrop-filter: blur(8px);
+      position: fixed; inset: 0; z-index: 20; background: rgba(224,242,254,0.9);
       display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
     }
     .overlay.hidden { display: none; }
@@ -181,6 +181,40 @@
     #btn-left, #btn-right { --c1: #6ee7ff; --c2: #1d8cf8; --edge: #0a4fa8; }
     #btn-jump { --c1: #86ffa6; --c2: #18b84b; --edge: #0b7a2e; }
     #btn-slide { --c1: #ffc15e; --c2: #ff5a36; --edge: #b5290f; }
+
+    /* HUD stability, press states, rationale card */
+    #hud { padding-top: max(10px, env(safe-area-inset-top)); }
+    #hud-score, #hud-dist, #hud-orbs { font-variant-numeric: tabular-nums; }
+    #hud-player { display: inline-block; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .btn-primary, .btn-secondary, .icon-btn, .revive-option { transition: transform 0.06s, filter 0.06s; }
+    .btn-primary:active, .btn-primary.pressed, .btn-secondary:active, .btn-secondary.pressed,
+    .icon-btn:active, .icon-btn.pressed, .revive-option:active, .revive-option.pressed { transform: scale(0.96); filter: brightness(0.93); }
+    #rationale-card {
+      display: none; position: fixed; left: 12px; right: 12px; z-index: 11; margin: 0 auto; max-width: 620px;
+      bottom: calc(max(20px, env(safe-area-inset-bottom)) + clamp(70px, 18vw, 94px) + 18px);
+      background: rgba(255,255,255,0.95); border: 1.5px solid var(--border); border-left: 5px solid var(--primary);
+      border-radius: 12px; padding: 7px 11px; font-size: 13px; font-weight: 600; line-height: 1.35;
+      box-shadow: 0 6px 16px rgba(15,41,66,0.14); pointer-events: none;
+    }
+
+    @media (max-width: 640px) {
+      #hud { padding-left: 8px; padding-right: 8px; gap: 5px; }
+      .hud-top-row { gap: 5px; flex-wrap: nowrap; align-items: flex-start; }
+      .hud-pills { gap: 4px; flex: 1; min-width: 0; }
+      .pill { padding: 3px 8px; font-size: 12px; gap: 3px; border-width: 1px; }
+      .threat-word { display: none; }
+      #hud-player { max-width: 7ch; }
+      .hud-actions { flex-direction: column; gap: 4px; }
+      #hud .hud-actions .icon-btn { min-height: 38px; padding: 4px 8px; font-size: 11.5px; white-space: nowrap; }
+      #question-panel { padding: 7px 9px; border-radius: 13px; }
+      .q-meta { margin-bottom: 3px; font-size: 10px; }
+      .q-type-tag { padding: 1px 7px; }
+      #q-text { font-size: 14.5px; line-height: 1.25; margin-bottom: 6px; }
+      .lane-options-grid { gap: 4px; }
+      .lane-opt-card { min-height: 32px; padding: 4px 8px; font-size: 12.5px; line-height: 1.2; border-width: 1.5px; border-radius: 9px; }
+      .lane-opt-card strong { min-width: 50px; text-align: center; flex: none; }
+      #feedback-toast { padding: 6px 10px; font-size: 13px; border-radius: 10px; }
+    }
   </style>
 </head>
 <body>
@@ -194,7 +228,7 @@
         <div class="pill">🏆 <span id="hud-score">0</span></div>
         <div class="pill">📏 <span id="hud-dist">0</span>m</div>
         <div class="pill">💊 <span id="hud-orbs">0</span></div>
-        <div class="pill">⚠️ Threat: <span id="hud-threat">Safe</span></div>
+        <div class="pill">⚠️ <span class="threat-word">Threat:</span> <span id="hud-threat">Safe</span></div>
         <div id="badge-x2" class="pill badge-x2" style="display:none;">⚡ x2 SCORE</div>
         <div id="badge-shield" class="pill badge-shield" style="display:none;">🛡️ SHIELD</div>
       </div>
@@ -217,11 +251,14 @@
       </div>
     </div>
 
-    <div id="feedback-toast"></div>
+    <div id="feedback-toast" role="status"></div>
   </div>
 
+  <!-- CLINICAL RATIONALE (kept away from the top HUD) -->
+  <div id="rationale-card"></div>
+
   <!-- TOUCH BUTTONS -->
-  <div id="touch-controls" style="display:flex; align-items:flex-end; justify-content:space-between; width:100%;">
+  <div id="touch-controls" style="display:flex; align-items:flex-end; justify-content:space-between;">
     <div class="pad-group">
       <button id="btn-left" class="pad-btn" type="button" aria-label="Move Left"><span class="pad-ico">◀</span><span class="pad-lbl">Left</span></button>
     </div>
@@ -475,6 +512,7 @@
         this.bgmTimer = null;
         this.bgmStep = 0;
         this.bgmStarting = false;
+        this.bgmToken = 0;
       }
 
       ensure() {
@@ -482,7 +520,8 @@
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) this.ctx = new AudioCtx();
         }
-        if (this.ctx && this.ctx.state === "suspended") {
+        // iOS can report "interrupted" as well as "suspended"
+        if (this.ctx && this.ctx.state !== "running" && this.ctx.state !== "closed") {
           return this.ctx.resume().catch(() => {});
         }
         return Promise.resolve();
@@ -491,30 +530,30 @@
       async startBgm() {
         if (this.muted || this.bgmTimer || this.bgmStarting) return;
         this.bgmStarting = true;
-        try {
-          await this.ensure();
-          if (this.muted || this.bgmTimer || !this.ctx) return;
-          if (this.ctx.state !== "running") {
-            await this.ctx.resume().catch(() => {});
-          }
-          const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00];
-          this.bgmTimer = setInterval(() => {
-            if (this.muted || !this.ctx) return;
-            if (this.ctx.state === "suspended") {
-              this.ctx.resume().catch(() => {});
-              return;
-            }
-            if (this.ctx.state !== "running") return;
-            const freq = notes[this.bgmStep % notes.length];
-            this.bgmStep += 1;
-            this.playTone(freq, freq * 1.01, 0.24, "sine", 0.032);
-          }, 320);
-        } finally {
-          this.bgmStarting = false;
-        }
+        const token = this.bgmToken;
+        // resume() can stay pending until the finger lifts, so never wait on it forever
+        await Promise.race([this.ensure(), new Promise((done) => setTimeout(done, 600))]);
+        // stopBgm() ran while we were waiting (game over / mute): abandon this start
+        if (token !== this.bgmToken) return;
+        this.bgmStarting = false;
+        if (this.muted || !this.ctx) return;
+
+        const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00];
+        const tick = () => {
+          if (this.muted || !this.ctx) return;
+          if (this.ctx.state !== "running") { this.ensure(); return; }
+          const freq = notes[this.bgmStep % notes.length];
+          this.bgmStep += 1;
+          this.playTone(freq, freq * 1.01, 0.24, "sine", 0.032);
+        };
+        this.bgmStep = 0;
+        this.bgmTimer = setInterval(tick, 320);
+        tick();
       }
 
       stopBgm() {
+        this.bgmToken += 1;
+        this.bgmStarting = false;
         if (this.bgmTimer) {
           clearInterval(this.bgmTimer);
           this.bgmTimer = null;
@@ -635,6 +674,13 @@
     scene.fog = new THREE.FogExp2("#cdeeff", 0.0085);
 
     const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 160);
+    // Widen the view on tall phone screens so the runner stays visible in the side lanes
+    function fitCamera() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.fov = Math.min(78, Math.max(58, THREE.MathUtils.radToDeg(2 * Math.atan(0.37 / camera.aspect))));
+      camera.updateProjectionMatrix();
+    }
+    fitCamera();
     camera.position.set(0, 5.2, 8.8);
     camera.lookAt(0, 1.5, -8);
 
@@ -1007,8 +1053,15 @@
       laneSpike: new THREE.ConeGeometry(0.11, 0.34, 8),
       orbCoin: new THREE.CylinderGeometry(0.44, 0.44, 0.1, 20),
       orbH: new THREE.BoxGeometry(0.3, 0.08, 0.02),
-      orbV: new THREE.BoxGeometry(0.08, 0.3, 0.02)
+      orbV: new THREE.BoxGeometry(0.08, 0.3, 0.02),
+      gatePillar: new THREE.BoxGeometry(1.9, 3.2, 0.35)
     };
+    const GATE_MATS = ["#38bdf8", "#34d399", "#fbbf24"].map((color) =>
+      new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity: 0.42, roughness: 0.15, clearcoat: 0.9 }));
+    const SPIKES = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[0.7,0.7,0],[-0.7,0.7,0],[0.7,0,0.7],[-0.7,0,-0.7]].map((d) => {
+      const v = new THREE.Vector3(...d).normalize();
+      return { offset: v.clone().multiplyScalar(0.72), rotation: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v) };
+    });
 
     const obstacles = [];
     const orbs = [];
@@ -1034,14 +1087,10 @@
         part(SHARED_GEOS.laneSub1, SHARED_MATS.laneSub, 0.45, 0.55, 0.1);
         part(SHARED_GEOS.laneSub2, SHARED_MATS.laneSub, -0.45, 0.5, 0.2);
         part(SHARED_GEOS.laneTop, SHARED_MATS.laneTop, 0.1, 1.38, -0.1);
-        const dirs = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[0.7,0.7,0],[-0.7,0.7,0],[0.7,0,0.7],[-0.7,0,-0.7]];
-        for (let i = 0; i < dirs.length; i++) {
-          const [dx, dy, dz] = dirs[i];
-          const v = new THREE.Vector3(dx, dy, dz).normalize();
-          const sp = new THREE.Mesh(SHARED_GEOS.laneSpike, SHARED_MATS.laneSpike);
-          sp.position.copy(v.clone().multiplyScalar(0.72)).add(core.position);
-          sp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
-          g.add(sp);
+        for (let i = 0; i < SPIKES.length; i++) {
+          const sp = part(SHARED_GEOS.laneSpike, SHARED_MATS.laneSpike, 0, 0, 0);
+          sp.position.copy(SPIKES[i].offset).add(core.position);
+          sp.quaternion.copy(SPIKES[i].rotation);
         }
       }
       g.position.set(LANE_X[lane], 0, z);
@@ -1067,12 +1116,8 @@
 
     function makeQuestionGate(qObj, z) {
       const group = new THREE.Group();
-      const colors = ["#38bdf8", "#34d399", "#fbbf24"];
       for (let i = 0; i < 3; i++) {
-        const pillar = new THREE.Mesh(
-          new THREE.BoxGeometry(1.9, 3.2, 0.35),
-          new THREE.MeshPhysicalMaterial({ color: colors[i], transparent: true, opacity: 0.42, roughness: 0.15, clearcoat: 0.9 })
-        );
+        const pillar = new THREE.Mesh(SHARED_GEOS.gatePillar, GATE_MATS[i]);
         pillar.position.set(LANE_X[i], 1.6, 0);
         group.add(pillar);
       }
@@ -1165,12 +1210,45 @@
       return q;
     }
 
+    const TOAST_MS = 1600;
+    const RATIONALE_MS = 4000;
+    const rationaleCard = document.getElementById("rationale-card");
+    let rationaleTimeout = null;
+
     function showFeedback(text, good = true) {
       feedbackToast.textContent = text;
       feedbackToast.className = good ? "good" : "bad";
       feedbackToast.style.display = "block";
       clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => { feedbackToast.style.display = "none"; }, 3400);
+      toastTimeout = setTimeout(() => { feedbackToast.style.display = "none"; }, TOAST_MS);
+    }
+
+    function showRationale(text) {
+      rationaleCard.textContent = `💡 ${text}`;
+      rationaleCard.style.display = "block";
+      clearTimeout(rationaleTimeout);
+      rationaleTimeout = setTimeout(hideRationale, RATIONALE_MS);
+    }
+
+    function hideRationale() {
+      clearTimeout(rationaleTimeout);
+      rationaleCard.style.display = "none";
+    }
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const PILLS = {
+      score: document.getElementById("hud-score").parentElement,
+      orbs: document.getElementById("hud-orbs").parentElement,
+      x2: document.getElementById("badge-x2"),
+      shield: document.getElementById("badge-shield")
+    };
+    // One-shot, transform-only pop (no forced reflow, nothing runs continuously)
+    function pop(el) {
+      if (reducedMotion.matches || !el.animate) return;
+      el.animate(
+        [{ transform: "scale(1)" }, { transform: "scale(1.18)", offset: 0.35 }, { transform: "scale(1)" }],
+        { duration: 300, easing: "ease-out" }
+      );
     }
 
     function clearWorldEntities() {
@@ -1181,6 +1259,7 @@
       if (activeGate) { scene.remove(activeGate.group); activeGate = null; }
       qPanel.style.display = "none";
       feedbackToast.style.display = "none";
+      hideRationale();
     }
 
     function startNewRun() {
@@ -1308,16 +1387,17 @@
     }
 
     function applyObstacleOrWrongPenalty(reasonText, explanationText = "") {
+      if (explanationText) showRationale(explanationText);
       if (shieldTimer > 0) {
-        showFeedback("🛡️ Immune Shield absorbed the hit!", true);
+        showFeedback("🛡️ Shield absorbed the hit!", true);
+        pop(PILLS.shield);
         consecutiveHits = 0;
         return;
       }
       sound.wrong();
       consecutiveHits++;
       threatLevel = Math.min(2, threatLevel + 1);
-      const detail = explanationText ? ` — ${explanationText}` : "";
-      showFeedback(`⚠️ ${reasonText}${detail}`, false);
+      showFeedback(`⚠️ ${reasonText}`, false);
       if (threatLevel >= 2 || consecutiveHits >= 2) handleGameOver();
     }
 
@@ -1326,6 +1406,7 @@
       sound.stopBgm();
       qPanel.style.display = "none";
       touchEl.style.display = "none";
+      hideRationale();
       if (!reviveUsed) openReviveModal();
       else finalizeRun();
     }
@@ -1358,7 +1439,10 @@
             hudEl.style.display = "flex";
             gameState = "playing";
             sound.startBgm();
-            showFeedback(`✅ Revived with 3s Shield! ${qObj.explanation}`, true);
+            showFeedback("✅ Revived with 3s Shield!", true);
+            showRationale(qObj.explanation);
+            updateHud();
+            pop(PILLS.shield);
           } else {
             sound.wrong();
             reviveOverlay.classList.add("hidden");
@@ -1381,6 +1465,7 @@
       sound.stopBgm();
       hudEl.style.display = "none";
       touchEl.style.display = "none";
+      hideRationale();
 
       const finalScore = Math.round(score);
       const finalDist = Math.round(distance);
@@ -1434,15 +1519,37 @@
     // =========================================================================
     // 9. HUD & MAIN 3D ANIMATION LOOP
     // =========================================================================
+    const HUD = {
+      player: document.getElementById("hud-player"),
+      score: document.getElementById("hud-score"),
+      dist: document.getElementById("hud-dist"),
+      orbs: document.getElementById("hud-orbs"),
+      threat: document.getElementById("hud-threat"),
+      x2: PILLS.x2,
+      shield: PILLS.shield
+    };
+    const hudCache = {};
+
+    function setHudText(key, value) {
+      if (hudCache[key] === value) return;
+      hudCache[key] = value;
+      HUD[key].textContent = key === "score" ? value.toLocaleString() : value;
+    }
+
+    function setHudBadge(key, visible) {
+      if (hudCache[key] === visible) return;
+      hudCache[key] = visible;
+      HUD[key].style.display = visible ? "inline-flex" : "none";
+    }
+
     function updateHud() {
-      document.getElementById("hud-player").textContent = playerName;
-      document.getElementById("hud-score").textContent = Math.round(score).toLocaleString();
-      document.getElementById("hud-dist").textContent = Math.round(distance);
-      document.getElementById("hud-orbs").textContent = orbsCount;
-      document.getElementById("hud-threat").textContent =
-        threatLevel === 0 ? "Safe" : threatLevel === 1 ? "Close (1 Hit)" : "Caught";
-      document.getElementById("badge-x2").style.display = x2Timer > 0 ? "inline-flex" : "none";
-      document.getElementById("badge-shield").style.display = shieldTimer > 0 ? "inline-flex" : "none";
+      setHudText("player", playerName);
+      setHudText("score", Math.round(score));
+      setHudText("dist", Math.round(distance));
+      setHudText("orbs", orbsCount);
+      setHudText("threat", threatLevel === 0 ? "Safe" : threatLevel === 1 ? "Close (1 Hit)" : "Caught");
+      setHudBadge("x2", x2Timer > 0);
+      setHudBadge("shield", shieldTimer > 0);
     }
 
     const clock = new THREE.Clock();
@@ -1519,7 +1626,7 @@
             if (ob.kind === "jump" && playerY > 0.65) cleared = true;
             if (ob.kind === "slide" && isSliding) cleared = true;
             if (!cleared) {
-              applyObstacleOrWrongPenalty(ob.kind === "slide" ? "Hit droplet arch! Slide under it." : "Hit immune hazard!");
+              applyObstacleOrWrongPenalty(ob.kind === "slide" ? "Arch hit: slide under!" : "Hazard hit!");
               if (gameState !== "playing") break;
             } else {
               consecutiveHits = 0;
@@ -1541,13 +1648,14 @@
               orbsCount++;
               score += 50 * mult;
               sound.orb();
+              pop(PILLS.orbs); pop(PILLS.score);
               scene.remove(o.mesh);
               orbs.splice(i, 1);
 
               orbRecoveryCount++;
               if (orbRecoveryCount >= ORBS_PER_RECOVERY) {
                 orbRecoveryCount = 0;
-                if (recoverThreat()) showFeedback("💊 Antibody boost! The pathogen falls back one step.", true);
+                if (recoverThreat()) showFeedback("💊 Pathogen pushed back!", true);
               }
               continue;
             }
@@ -1573,9 +1681,11 @@
               consecutiveHits = 0;
               const recovered = recoverThreat();
               sound.correct();
-              showFeedback(`✅ Correct! x2 Score + 3s Shield${recovered ? " + threat reduced" : ""} — ${qObj.explanation}`, true);
+              showFeedback(`✅ Correct! x2 + Shield${recovered ? " · Threat down" : ""}`, true);
+              showRationale(qObj.explanation);
+              pop(PILLS.score); pop(PILLS.x2); pop(PILLS.shield);
             } else {
-              applyObstacleOrWrongPenalty(`Wrong lane! Correct: "${correctOptionText}"`, qObj.explanation);
+              applyObstacleOrWrongPenalty(`Wrong! Answer: ${correctOptionText}`, qObj.explanation);
             }
             qPanel.style.display = "none";
           }
@@ -1630,8 +1740,7 @@
     });
 
     window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
+      fitCamera();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
@@ -1655,6 +1764,24 @@
     ["pointerup", "touchend", "click", "keydown"].forEach((ev) => window.addEventListener(ev, () => sound.ensure(), { passive: true }));
 
     document.getElementById("touch-controls").addEventListener("contextmenu", (e) => e.preventDefault());
+
+    // Clear any stuck pressed look (e.g. the button's screen closed mid-tap)
+    ["pointerup", "pointercancel"].forEach((ev) => window.addEventListener(ev, () =>
+      document.querySelectorAll(".pressed").forEach((el) => el.classList.remove("pressed"))));
+
+    // Silence music in a background tab, restart it on return
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) sound.stopBgm();
+      else if (gameState === "playing") sound.startBgm();
+    });
+
+    // Compile obstacle, orb and gate shaders up front so the first spawn doesn't stutter
+    (function warmUp() {
+      const temp = [makeObstacle("jump", 0, -20).mesh, makeObstacle("slide", 1, -20).mesh,
+        makeObstacle("lane", 2, -20).mesh, makeOrb(1, -20).mesh, makeQuestionGate(null, -20).group];
+      renderer.compile(scene, camera);
+      temp.forEach((m) => scene.remove(m));
+    })();
 
     animate();
   </script>
