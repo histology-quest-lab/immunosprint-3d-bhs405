@@ -1227,11 +1227,10 @@
       else triggerSlide();
     }, { passive: true });
 
-    bindTap(document.getElementById("btn-left"), () => moveLane(-1));
-    bindTap(document.getElementById("btn-right"), () => moveLane(1));
-    bindTap(document.getElementById("btn-jump"), triggerJump);
-    bindTap(document.getElementById("btn-slide"), triggerSlide);
-
+  bindTap(document.getElementById("btn-left"), () => { sound.startBgm(); moveLane(-1); });
+bindTap(document.getElementById("btn-right"), () => { sound.startBgm(); moveLane(1); });
+bindTap(document.getElementById("btn-jump"), () => { sound.startBgm(); triggerJump(); });
+bindTap(document.getElementById("btn-slide"), () => { sound.startBgm(); triggerSlide(); });
     // =========================================================================
     // 8. QUESTION GATE, THREAT RECOVERY, REVIVE & END-OF-RUN FLOW
     // =========================================================================
