@@ -59,7 +59,11 @@
       background: #f0f9ff; border: 2px solid #7dd3fc; border-radius: 12px; padding: 8px 10px;
       font-size: clamp(13px, 2.1vw, 17px); font-weight: 700; line-height: 1.25; color: #0c4a6e;
       text-align: center; min-height: 56px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; touch-action: manipulation; transition: transform 0.06s, background 0.12s, border-color 0.12s;
     }
+    .lane-opt-card:hover { background: #e0f2fe; border-color: var(--primary); }
+    .lane-opt-card:active { transform: scale(0.97); }
+    .lane-opt-card.selected-lane { background: #bae6fd; border-color: var(--primary-dark); box-shadow: 0 0 0 2px rgba(2,132,199,0.25); }
     .lane-opt-card strong { display: inline-block; background: var(--primary); color: #fff; border-radius: 6px; padding: 1px 6px; margin-right: 5px; font-size: 0.85em; }
 
     #feedback-toast {
@@ -1184,6 +1188,29 @@
       if (e.detail !== 0 && performance.now() - lastTapTime < 600) { e.stopImmediatePropagation(); e.preventDefault(); }
     }, true);
 
+    function syncOptionSelection() {
+      optEls.forEach((el, idx) => {
+        el.classList.toggle("selected-lane", idx === currentLane);
+      });
+    }
+
+    function setLaneDirect(laneIdx) {
+      if (gameState !== "playing") return;
+      const clamped = Math.max(0, Math.min(2, laneIdx));
+      if (clamped !== currentLane) {
+        currentLane = clamped;
+        sound.lane();
+      }
+      syncOptionSelection();
+    }
+
+    optEls.forEach((el, idx) => {
+      bindTap(el, () => {
+        sound.startBgm();
+        setLaneDirect(idx);
+      });
+    });
+
     function shuffleArray(arr) {
       const copy = arr.slice();
       for (let i = copy.length - 1; i > 0; i--) {
@@ -1299,6 +1326,7 @@
       if (gameState !== "playing") return;
       const next = Math.max(0, Math.min(2, currentLane + delta));
       if (next !== currentLane) { currentLane = next; sound.lane(); }
+      syncOptionSelection();
     }
 
     function triggerJump() {
@@ -1372,6 +1400,7 @@
       qObj.shuffledOptions.forEach((opt, idx) => {
         optEls[idx].innerHTML = `<strong>${laneLabels[idx]}</strong> <span>${escapeHtml(opt.text)}</span>`;
       });
+      syncOptionSelection();
       qPanel.style.display = "block";
     }
 
