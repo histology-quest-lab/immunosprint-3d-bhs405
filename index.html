@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ImmunoSprint 3D — BHS 405 Nursing Immunology Edugame</title>
+  <title>ImmunoSprint 3D — NRS414 Nursing Immunology Edugame</title>
   <script type="importmap">
     {
       "imports": {
@@ -327,7 +327,7 @@
       </div>
       <div class="brand-header">
         <div>
-          <span class="course-chip">BHS 405 • Immunology</span>
+          <span class="course-chip">NRS414 • Immunology</span>
           <h1>ImmunoSprint 3D</h1>
           <p class="subtitle">20 MCQ • Live Leaderboard</p>
         </div>
@@ -380,7 +380,7 @@
   <!-- END SCREEN & LIVE LEADERBOARD -->
   <div id="end-overlay" class="overlay hidden">
     <div class="modal-card">
-      <span class="course-chip">BHS 405 Immunology</span>
+      <span class="course-chip">NRS414 Immunology</span>
       <h2 id="end-title" style="margin:4px 0;">Mission Summary</h2>
       <div id="end-summary">
         <div id="end-stars" class="stars">⭐⭐⭐</div>
@@ -416,7 +416,7 @@
     <div class="modal-card">
       <div class="brand-header">
         <div>
-          <span class="course-chip">BHS 405</span>
+          <span class="course-chip">NRS414</span>
           <h2 style="margin:4px 0 0;">Rules &amp; Controls</h2>
         </div>
         <button id="btn-close-guide" class="btn-secondary" type="button">✕ Close</button>
@@ -603,7 +603,7 @@
     // =========================================================================
     // 4. LEADERBOARD SERVICE (FIREBASE REST + LOCALSTORAGE FALLBACK)
     // =========================================================================
-    const LOCAL_LB_KEY = "bhs405_immunosprint_local_lb_v1";
+    const LOCAL_LB_KEY = "nrs414_immunosprint_local_lb_v1";
 
     function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
     function safeSet(key, val) { try { localStorage.setItem(key, val); } catch (e) { /* storage unavailable */ } }
@@ -1289,7 +1289,7 @@
     function startNewRun() {
       const rawName = document.getElementById("input-name").value.trim();
       playerName = rawName || "Nursing Student";
-      safeSet("bhs405_last_student", playerName);
+      safeSet("nrs414_last_student", playerName);
 
       baseSpeed = document.getElementById("select-pace").value === "brisk" ? 13.5 : 10.5;
       speed = baseSpeed;
@@ -1763,7 +1763,7 @@
     // =========================================================================
     // 10. UI WIRING & RESIZE
     // =========================================================================
-    const savedName = safeGet("bhs405_last_student");
+    const savedName = safeGet("nrs414_last_student");
     if (savedName) document.getElementById("input-name").value = savedName;
 
     bindTap(document.getElementById("btn-start"), startNewRun);
