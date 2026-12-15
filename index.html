@@ -340,7 +340,7 @@
           <li><strong>Move / Jump / Slide:</strong> Swipe Left/Right/Up/Down on phone, use Arrow keys on laptop, or tap the bottom buttons.</li>
           <li><strong>Obstacles:</strong> Jump over barriers &amp; bio-hazards (Up/Swipe Up), slide under droplet arches (Down/Swipe Down), switch lanes past pathogen clusters, and collect Antibody Orbs.</li>
           <li><strong>Threat recovery:</strong> A correct Question Gate answer or every 3 Antibody Orbs pushes the pathogen back one step.</li>
-          <li><strong>Question Gates (~every 15s):</strong> Choose the lane matching the correct immunology answer for <strong>x2 Score</strong> + <strong>3s Immune Shield</strong>. The track ahead is cleared of hazards while you read. Two consecutive hits end the run, with <strong>1 second-chance revive</strong> question.</li>
+          <li><strong>Question Gates (~every 15s):</strong> The run pauses while you read and pick a lane within <strong>12s</strong> for <strong>x2 Score</strong> + <strong>3s Immune Shield</strong>. Two consecutive hits end the run, with <strong>1 second-chance revive</strong> question.</li>
         </ul>
       </div>
     </div>
@@ -418,7 +418,7 @@
         <ul>
           <li><strong>Start:</strong> Enter your name/ID on the start screen and tap <em>Start Sprint</em> (no account registration required; permanent open access).</li>
           <li><strong>Controls:</strong> Swipe Left/Right to switch lanes, Swipe Up or tap ⬆ to jump, Swipe Down or tap ⬇ to slide (or use Arrow keys on desktop).</li>
-          <li><strong>Scoring &amp; Revive:</strong> Hit the lane with the right answer for x2 score + 3s shield. After 2 consecutive obstacle hits, answer 1 question to revive once before viewing final results and the live leaderboard.</li>
+          <li><strong>Scoring &amp; Revive:</strong> Hit the lane with the right answer within 12s for x2 score + 3s shield. After 2 consecutive obstacle hits, answer 1 question to revive once before viewing final results and the live leaderboard.</li>
           <li><strong>Threat recovery:</strong> Correct gate answers and every 3 Antibody Orbs step the threat level back down.</li>
         </ul>
       </div>
@@ -520,7 +520,6 @@
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) this.ctx = new AudioCtx();
         }
-        // iOS can report "interrupted" as well as "suspended"
         if (this.ctx && this.ctx.state !== "running" && this.ctx.state !== "closed") {
           return this.ctx.resume().catch(() => {});
         }
@@ -531,9 +530,7 @@
         if (this.muted || this.bgmTimer || this.bgmStarting) return;
         this.bgmStarting = true;
         const token = this.bgmToken;
-        // resume() can stay pending until the finger lifts, so never wait on it forever
         await Promise.race([this.ensure(), new Promise((done) => setTimeout(done, 600))]);
-        // stopBgm() ran while we were waiting (game over / mute): abandon this start
         if (token !== this.bgmToken) return;
         this.bgmStarting = false;
         if (this.muted || !this.ctx) return;
@@ -674,7 +671,6 @@
     scene.fog = new THREE.FogExp2("#cdeeff", 0.0085);
 
     const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 160);
-    // Widen the view on tall phone screens so the runner stays visible in the side lanes
     function fitCamera() {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.fov = Math.min(78, Math.max(58, THREE.MathUtils.radToDeg(2 * Math.atan(0.37 / camera.aspect))));
@@ -1026,7 +1022,6 @@
     const threat = createThreatMesh();
     scene.add(threat.group);
 
-    // Shared geometries & materials for pooled/repeated obstacles and orbs (avoids per-spawn allocations)
     const SHARED_MATS = {
       jumpBar: new THREE.MeshPhysicalMaterial({ color: "#ff7a00", roughness: 0.3, metalness: 0.05, clearcoat: 0.8, emissive: "#ff7a00", emissiveIntensity: 0.35 }),
       jumpSlat: new THREE.MeshPhysicalMaterial({ color: "#1c1c1c", roughness: 0.3, metalness: 0.05, clearcoat: 0.8, emissive: "#1c1c1c", emissiveIntensity: 0.02 }),
@@ -1146,11 +1141,12 @@
     const ORBS_PER_RECOVERY = 3;
     const GATE_SPAWN_Z = -56;
     const GATE_CLEAR_ZONE_Z = -12;
+    const QUESTION_TIME_LIMIT = 12;
 
     let gameState = "menu";
-let isPaused = false;
+    let isPaused = false;
     let playerName = "Nursing Student";
-    let baseSpeed = 4.5, speed = 4.5;
+    let baseSpeed = 6.5, speed = 6.5;
     let distance = 0, score = 0, orbsCount = 0, correctCount = 0, answeredCount = 0;
 
     let currentLane = 1;
@@ -1166,8 +1162,7 @@ let isPaused = false;
     let reviveUsed = false;
     let questionDeck = [], deckIndex = 0;
     let toastTimeout = null;
-const QUESTION_TIME_LIMIT = 12;
-let questionTimer = 0;
+    let questionTimer = 0;
 
     let lastTapTime = 0;
     function bindTap(el, handler) {
@@ -1245,7 +1240,6 @@ let questionTimer = 0;
       x2: document.getElementById("badge-x2"),
       shield: document.getElementById("badge-shield")
     };
-    // One-shot, transform-only pop (no forced reflow, nothing runs continuously)
     function pop(el) {
       if (reducedMotion.matches || !el.animate) return;
       el.animate(
@@ -1270,7 +1264,7 @@ let questionTimer = 0;
       playerName = rawName || "Nursing Student";
       safeSet("bhs405_last_student", playerName);
 
-      baseSpeed = document.getElementById("select-pace").value === "brisk" ? 6.5 : 4.5;
+      baseSpeed = document.getElementById("select-pace").value === "brisk" ? 8.5 : 6.5;
       speed = baseSpeed;
 
       distance = 0; score = 0; orbsCount = 0; correctCount = 0; answeredCount = 0;
@@ -1278,6 +1272,7 @@ let questionTimer = 0;
       isJumping = false; isSliding = false; slideTimer = 0;
       threatLevel = 0; consecutiveHits = 0; x2Timer = 0; shieldTimer = 0; orbRecoveryCount = 0;
       spawnTimer = 0.6; questionIntervalTimer = 0; runTime = 0;
+      questionTimer = 0;
       reviveUsed = false;
       questionDeck = buildShuffledDeck();
       deckIndex = 0;
@@ -1368,15 +1363,43 @@ let questionTimer = 0;
         if (orbs[i].z < GATE_CLEAR_ZONE_Z) { scene.remove(orbs[i].mesh); orbs.splice(i, 1); }
       }
 
-      activeGate = makeQuestionGate(qObj, GATE_SPAWN_Z);
+      activeGate = makeQuestionGate(qObj, -12);
       qTypeBadge.textContent = qObj.type;
       questionTimer = QUESTION_TIME_LIMIT;
-qProgress.textContent = `Gate #${answeredCount + 1} • ${Math.ceil(questionTimer)}s`;
+      qProgress.textContent = `Gate #${answeredCount + 1} • ${Math.ceil(questionTimer)}s`;
       const laneLabels = ["Left", "Center", "Right"];
       qObj.shuffledOptions.forEach((opt, idx) => {
         optEls[idx].innerHTML = `<strong>${laneLabels[idx]}</strong> <span>${escapeHtml(opt.text)}</span>`;
       });
       qPanel.style.display = "block";
+    }
+
+    function evaluateGateAnswer(gateObj) {
+      if (!gateObj || gateObj.resolved) return;
+      gateObj.resolved = true;
+      answeredCount++;
+      const qObj = gateObj.questionObj;
+      const correctOptionText = qObj.shuffledOptions[qObj.shuffledCorrectLane].text;
+      const mult = x2Timer > 0 ? 2 : 1;
+
+      if (currentLane === qObj.shuffledCorrectLane) {
+        correctCount++;
+        x2Timer = 8.0;
+        shieldTimer = 3.0;
+        score += 200 * mult;
+        consecutiveHits = 0;
+        const recovered = recoverThreat();
+        sound.correct();
+        showFeedback(`✅ Correct! x2 + Shield${recovered ? " · Threat down" : ""}`, true);
+        showRationale(qObj.explanation);
+        pop(PILLS.score); pop(PILLS.x2); pop(PILLS.shield);
+      } else {
+        applyObstacleOrWrongPenalty(`Wrong! Answer: ${correctOptionText}`, qObj.explanation);
+      }
+      qPanel.style.display = "none";
+      scene.remove(gateObj.group);
+      if (activeGate === gateObj) activeGate = null;
+      spawnTimer = Math.max(spawnTimer, 1.0);
     }
 
     function recoverThreat() {
@@ -1560,160 +1583,134 @@ qProgress.textContent = `Gate #${answeredCount + 1} • ${Math.ceil(questionTime
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
 
-      if (gameState === "playing") {
-        runTime += dt;
-        speed = baseSpeed + Math.min(11, distance * 0.015);
-        const stepDist = speed * dt;
-        distance += stepDist * 0.65;
+      if (gameState === "playing" && !isPaused) {
+        const readingQuestion = Boolean(activeGate && !activeGate.resolved);
 
-        const mult = x2Timer > 0 ? 2 : 1;
-        score += stepDist * 2.5 * mult;
+        if (!readingQuestion) {
+          runTime += dt;
+          speed = baseSpeed + Math.min(11, distance * 0.015);
+          const stepDist = speed * dt;
+          distance += stepDist * 0.65;
 
-        if (x2Timer > 0) x2Timer = Math.max(0, x2Timer - dt);
-        if (shieldTimer > 0) shieldTimer = Math.max(0, shieldTimer - dt);
-        player.shieldMesh.visible = shieldTimer > 0;
+          const mult = x2Timer > 0 ? 2 : 1;
+          score += stepDist * 2.5 * mult;
 
-        player.group.position.x += (LANE_X[currentLane] - player.group.position.x) * Math.min(1, dt * 14);
+          if (x2Timer > 0) x2Timer = Math.max(0, x2Timer - dt);
+          if (shieldTimer > 0) shieldTimer = Math.max(0, shieldTimer - dt);
+          player.shieldMesh.visible = shieldTimer > 0;
 
-        if (isJumping) {
-          playerY += vy * dt;
-          vy -= 28 * dt;
-          if (playerY <= 0) { playerY = 0; vy = 0; isJumping = false; }
-        }
-        if (isSliding) {
-          slideTimer -= dt;
-          if (slideTimer <= 0) { isSliding = false; player.group.scale.set(1, 1, 1); }
-        }
-        player.group.position.y = playerY;
+          player.group.position.x += (LANE_X[currentLane] - player.group.position.x) * Math.min(1, dt * 14);
 
-        walkCycle += dt * speed * 1.1;
-        player.leftLeg.rotation.x = Math.sin(walkCycle) * 0.65;
-        player.rightLeg.rotation.x = -Math.sin(walkCycle) * 0.65;
-        player.leftArm.rotation.x = -Math.sin(walkCycle) * 0.75;
-        player.rightArm.rotation.x = Math.sin(walkCycle) * 0.75;
-        player.ponytail.rotation.x = -0.6 + Math.sin(walkCycle * 0.5) * 0.22;
-        player.ponytail.rotation.z = Math.sin(walkCycle * 0.7) * 0.25;
+          if (isJumping) {
+            playerY += vy * dt;
+            vy -= 28 * dt;
+            if (playerY <= 0) { playerY = 0; vy = 0; isJumping = false; }
+          }
+          if (isSliding) {
+            slideTimer -= dt;
+            if (slideTimer <= 0) { isSliding = false; player.group.scale.set(1, 1, 1); }
+          }
+          player.group.position.y = playerY;
 
-        const desiredThreatZ = threatLevel === 0 ? 5.2 : threatLevel === 1 ? 2.6 : 1.1;
-        threat.group.position.z += (desiredThreatZ - threat.group.position.z) * Math.min(1, dt * 5);
-        threat.group.position.x += (player.group.position.x - threat.group.position.x) * Math.min(1, dt * 6);
-        threat.core.rotation.y += dt * 2.4;
-        threat.core.rotation.x += dt * 1.3;
+          walkCycle += dt * speed * 1.1;
+          player.leftLeg.rotation.x = Math.sin(walkCycle) * 0.65;
+          player.rightLeg.rotation.x = -Math.sin(walkCycle) * 0.65;
+          player.leftArm.rotation.x = -Math.sin(walkCycle) * 0.75;
+          player.rightArm.rotation.x = Math.sin(walkCycle) * 0.75;
+          player.ponytail.rotation.x = -0.6 + Math.sin(walkCycle * 0.5) * 0.22;
+          player.ponytail.rotation.z = Math.sin(walkCycle * 0.7) * 0.25;
 
-        spawnTimer -= dt;
-        if (spawnTimer <= 0 && !activeGate) {
-          const kinds = ["jump", "slide", "lane"];
-          const kind = kinds[Math.floor(Math.random() * kinds.length)];
-          const lane = Math.floor(Math.random() * 3);
-          obstacles.push(makeObstacle(kind, lane, -54));
-          const orbLane = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
-          orbs.push(makeOrb(orbLane, -58));
-          spawnTimer = Math.max(0.85, 1.55 - distance * 0.0012);
-        }
+          const desiredThreatZ = threatLevel === 0 ? 5.2 : threatLevel === 1 ? 2.6 : 1.1;
+          threat.group.position.z += (desiredThreatZ - threat.group.position.z) * Math.min(1, dt * 5);
+          threat.group.position.x += (player.group.position.x - threat.group.position.x) * Math.min(1, dt * 6);
+          threat.core.rotation.y += dt * 2.4;
+          threat.core.rotation.x += dt * 1.3;
 
-        questionIntervalTimer += dt;
-        if (questionIntervalTimer >= 15 && !activeGate) {
-          questionIntervalTimer = 0;
-          spawnQuestionGate();
-        }
-
-        for (let i = obstacles.length - 1; i >= 0; i--) {
-          const ob = obstacles[i];
-          ob.z += speed * dt;
-          ob.mesh.position.z = ob.z;
-
-          if (!ob.hit && Math.abs(ob.z) < 0.85 && ob.lane === currentLane) {
-            ob.hit = true;
-            let cleared = false;
-            if (ob.kind === "jump" && playerY > 0.65) cleared = true;
-            if (ob.kind === "slide" && isSliding) cleared = true;
-            if (!cleared) {
-              applyObstacleOrWrongPenalty(ob.kind === "slide" ? "Arch hit: slide under!" : "Hazard hit!");
-              if (gameState !== "playing") break;
-            } else {
-              consecutiveHits = 0;
-            }
+          spawnTimer -= dt;
+          if (spawnTimer <= 0 && !activeGate) {
+            const kinds = ["jump", "slide", "lane"];
+            const kind = kinds[Math.floor(Math.random() * kinds.length)];
+            const lane = Math.floor(Math.random() * 3);
+            obstacles.push(makeObstacle(kind, lane, -54));
+            const orbLane = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
+            orbs.push(makeOrb(orbLane, -58));
+            spawnTimer = Math.max(0.85, 1.55 - distance * 0.0012);
           }
 
-          if (ob.z > 10) { scene.remove(ob.mesh); obstacles.splice(i, 1); }
-        }
+          questionIntervalTimer += dt;
+          if (questionIntervalTimer >= 15 && !activeGate) {
+            questionIntervalTimer = 0;
+            spawnQuestionGate();
+          }
 
-        if (gameState === "playing") {
-          for (let i = orbs.length - 1; i >= 0; i--) {
-            const o = orbs[i];
-            o.z += speed * dt;
-            o.mesh.position.z = o.z;
-            o.mesh.rotation.y += dt * 3;
+          for (let i = obstacles.length - 1; i >= 0; i--) {
+            const ob = obstacles[i];
+            ob.z += speed * dt;
+            ob.mesh.position.z = ob.z;
 
-            if (!o.collected && Math.abs(o.z) < 1.0 && o.lane === currentLane) {
-              o.collected = true;
-              orbsCount++;
-              score += 50 * mult;
-              sound.orb();
-              pop(PILLS.orbs); pop(PILLS.score);
-              scene.remove(o.mesh);
-              orbs.splice(i, 1);
-
-              orbRecoveryCount++;
-              if (orbRecoveryCount >= ORBS_PER_RECOVERY) {
-                orbRecoveryCount = 0;
-                if (recoverThreat()) showFeedback("💊 Pathogen pushed back!", true);
+            if (!ob.hit && Math.abs(ob.z) < 0.85 && ob.lane === currentLane) {
+              ob.hit = true;
+              let cleared = false;
+              if (ob.kind === "jump" && playerY > 0.65) cleared = true;
+              if (ob.kind === "slide" && isSliding) cleared = true;
+              if (!cleared) {
+                applyObstacleOrWrongPenalty(ob.kind === "slide" ? "Arch hit: slide under!" : "Hazard hit!");
+                if (gameState !== "playing") break;
+              } else {
+                consecutiveHits = 0;
               }
-              continue;
             }
-            if (o.z > 10) { scene.remove(o.mesh); orbs.splice(i, 1); }
+
+            if (ob.z > 10) { scene.remove(ob.mesh); obstacles.splice(i, 1); }
           }
+
+          if (gameState === "playing") {
+            for (let i = orbs.length - 1; i >= 0; i--) {
+              const o = orbs[i];
+              o.z += speed * dt;
+              o.mesh.position.z = o.z;
+              o.mesh.rotation.y += dt * 3;
+
+              if (!o.collected && Math.abs(o.z) < 1.0 && o.lane === currentLane) {
+                o.collected = true;
+                orbsCount++;
+                score += 50 * mult;
+                sound.orb();
+                pop(PILLS.orbs); pop(PILLS.score);
+                scene.remove(o.mesh);
+                orbs.splice(i, 1);
+
+                orbRecoveryCount++;
+                if (orbRecoveryCount >= ORBS_PER_RECOVERY) {
+                  orbRecoveryCount = 0;
+                  if (recoverThreat()) showFeedback("💊 Pathogen pushed back!", true);
+                }
+                continue;
+              }
+              if (o.z > 10) { scene.remove(o.mesh); orbs.splice(i, 1); }
+            }
+          }
+        } else {
+          player.group.position.x += (LANE_X[currentLane] - player.group.position.x) * Math.min(1, dt * 14);
+          player.group.position.y = playerY;
+          player.ponytail.rotation.z = Math.sin(clock.elapsedTime * 2.5) * 0.08;
         }
 
         if (activeGate && gameState === "playing") {
-          activeGate.z += speed * dt;
-          activeGate.group.position.z = activeGate.z;
-if (!activeGate.resolved) {
-  questionTimer -= dt;
-  qProgress.textContent = `Gate #${answeredCount + 1} • ${Math.max(0, Math.ceil(questionTimer))}s`;
-  if (questionTimer <= 0) {
-    activeGate.resolved = true;
-    answeredCount++;
-    const correctOptionText = activeGate.questionObj.shuffledOptions[activeGate.questionObj.shuffledCorrectLane].text;
-    applyObstacleOrWrongPenalty(`Time up! Answer: ${correctOptionText}`, activeGate.questionObj.explanation);
-    qPanel.style.display = "none";
-  }
-}
-
-          if (!activeGate.resolved && activeGate.z >= -0.4) {
-            activeGate.resolved = true;
-            answeredCount++;
-            const qObj = activeGate.questionObj;
-            const correctOptionText = qObj.shuffledOptions[qObj.shuffledCorrectLane].text;
-
-            if (currentLane === qObj.shuffledCorrectLane) {
-              correctCount++;
-              x2Timer = 8.0;
-              shieldTimer = 3.0;
-              score += 200 * mult;
-              consecutiveHits = 0;
-              const recovered = recoverThreat();
-              sound.correct();
-              showFeedback(`✅ Correct! x2 + Shield${recovered ? " · Threat down" : ""}`, true);
-              showRationale(qObj.explanation);
-              pop(PILLS.score); pop(PILLS.x2); pop(PILLS.shield);
-            } else {
-              applyObstacleOrWrongPenalty(`Wrong! Answer: ${correctOptionText}`, qObj.explanation);
+          if (!activeGate.resolved) {
+            questionTimer -= dt;
+            qProgress.textContent = `Gate #${answeredCount + 1} • ${Math.max(0, Math.ceil(questionTimer))}s`;
+            if (questionTimer <= 0) {
+              evaluateGateAnswer(activeGate);
             }
-            qPanel.style.display = "none";
-          }
-
-          if (activeGate && activeGate.z > 9) {
-            scene.remove(activeGate.group);
-            activeGate = null;
-            spawnTimer = Math.max(spawnTimer, 1.0);
           }
         }
 
         updateHud();
       }
 
-      updateScenery(dt, gameState === "playing");
+      const movingScenery = gameState === "playing" && !isPaused && !(activeGate && !activeGate.resolved);
+      updateScenery(dt, movingScenery);
       renderer.render(scene, camera);
     }
 
@@ -1778,17 +1775,14 @@ if (!activeGate.resolved) {
 
     document.getElementById("touch-controls").addEventListener("contextmenu", (e) => e.preventDefault());
 
-    // Clear any stuck pressed look (e.g. the button's screen closed mid-tap)
     ["pointerup", "pointercancel"].forEach((ev) => window.addEventListener(ev, () =>
       document.querySelectorAll(".pressed").forEach((el) => el.classList.remove("pressed"))));
 
-    // Silence music in a background tab, restart it on return
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) sound.stopBgm();
       else if (gameState === "playing") sound.startBgm();
     });
 
-    // Compile obstacle, orb and gate shaders up front so the first spawn doesn't stutter
     (function warmUp() {
       const temp = [makeObstacle("jump", 0, -20).mesh, makeObstacle("slide", 1, -20).mesh,
         makeObstacle("lane", 2, -20).mesh, makeOrb(1, -20).mesh, makeQuestionGate(null, -20).group];
