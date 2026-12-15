@@ -1365,6 +1365,7 @@
 
       activeGate = makeQuestionGate(qObj, -12);
       qTypeBadge.textContent = qObj.type;
+      qText.textContent = qObj.question;
       questionTimer = QUESTION_TIME_LIMIT;
       qProgress.textContent = `Gate #${answeredCount + 1} • ${Math.ceil(questionTimer)}s`;
       const laneLabels = ["Left", "Center", "Right"];
