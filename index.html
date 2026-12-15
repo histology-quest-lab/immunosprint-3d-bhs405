@@ -89,29 +89,29 @@
     .overlay.hidden { display: none; }
     .modal-card {
       width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; background: #fff;
-      border: 2px solid rgba(2,132,199,0.22); border-radius: 24px; padding: 22px; box-shadow: var(--shadow);
+      border: 2px solid rgba(2,132,199,0.22); border-radius: 24px; padding: 20px; box-shadow: var(--shadow);
     }
-    .brand-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .brand-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .course-chip { display: inline-block; background: #e0f2fe; color: #0369a1; font-weight: 800; font-size: 12px; padding: 5px 12px; border-radius: 999px; margin-bottom: 6px; }
     h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); color: var(--ink); }
     .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 14px 0; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 12px 0; }
     .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--ink); }
     .field input, .field select {
       width: 100%; padding: 11px 13px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-size: 15px;
       font-weight: 600; color: var(--ink); background: #f8fafc; user-select: text;
     }
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
     .btn-primary {
       flex: 1; min-width: 180px; background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; border: none;
       border-radius: 14px; padding: 14px 20px; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(2,132,199,0.3);
     }
     .btn-primary:hover { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); }
     .btn-secondary { background: #f1f5f9; color: var(--ink); border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
-    .info-box { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 14px 16px; margin-top: 14px; font-size: 14px; line-height: 1.5; }
-    .info-box h3 { margin: 0 0 8px; font-size: 16px; color: #0369a1; }
+    .info-box { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 12px 14px; margin-top: 12px; font-size: 13.5px; line-height: 1.45; }
+    .info-box h3 { margin: 0 0 6px; font-size: 15px; color: #0369a1; }
     .info-box ul { margin: 0; padding-left: 18px; }
-    .info-box li { margin-bottom: 5px; }
+    .info-box li { margin-bottom: 4px; }
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
     .stat-card { background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 14px; padding: 12px; text-align: center; }
     .stat-val { font-size: 22px; font-weight: 900; color: #0369a1; }
@@ -151,8 +151,12 @@
     }
 
     /* COVER BANNER */
-    .hero-banner { border-radius: 18px; overflow: hidden; margin: 0 0 14px; border: 2px solid #7dd3fc; box-shadow: 0 8px 22px rgba(2,132,199,0.18); background: #bfe8ff; line-height: 0; }
-    .hero-banner svg { width: 100%; height: auto; display: block; }
+    .hero-banner {
+      border-radius: 18px; overflow: hidden; margin: 0 0 12px;
+      border: 2px solid #7dd3fc; box-shadow: 0 8px 22px rgba(2,132,199,0.18);
+      background: linear-gradient(180deg, #5cc6ff 0%, #d8f3ff 100%); line-height: 0;
+    }
+    .hero-banner svg { width: 100%; max-height: 250px; height: auto; display: block; object-fit: contain; }
     .bf-wing { animation: bfFlap 0.35s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
     .bf-float { animation: bfFloat 3s ease-in-out infinite alternate; }
     .hb-coin { animation: coinBob 1.8s ease-in-out infinite alternate; }
@@ -238,7 +242,7 @@
       </div>
       <div class="hud-actions">
         <button id="btn-mute" class="icon-btn" type="button">🔊 Sound</button>
-        <button id="btn-guide-ingame" class="icon-btn" type="button">📘 BHS 405</button>
+        <button id="btn-guide-ingame" class="icon-btn" type="button">📘 Guide</button>
       </div>
     </div>
 
@@ -279,7 +283,7 @@
   <div id="start-overlay" class="overlay">
     <div class="modal-card">
       <div class="hero-banner" role="img" aria-label="Cheerful sailor-uniform heroine with twin-tails and ribbons, gold antibody coins, a friendly germ, clouds, trees, flowers and butterflies">
-        <svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 720 250" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="hbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc6ff"/><stop offset="1" stop-color="#d8f3ff"/></linearGradient>
             <linearGradient id="hbGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7be05a"/><stop offset="1" stop-color="#3aa83a"/></linearGradient>
@@ -287,64 +291,65 @@
             <radialGradient id="hbCoin" cx=".35" cy=".3"><stop offset="0" stop-color="#fff3a6"/><stop offset="1" stop-color="#f5a800"/></radialGradient>
             <radialGradient id="hbGerm" cx=".35" cy=".3"><stop offset="0" stop-color="#d28bff"/><stop offset="1" stop-color="#8a2fd0"/></radialGradient>
           </defs>
-          <rect width="720" height="240" fill="url(#hbSky)"/>
+          <rect width="720" height="250" fill="url(#hbSky)"/>
           <circle cx="640" cy="48" r="52" fill="#fff7b0" opacity=".45"/>
           <circle cx="640" cy="48" r="30" fill="url(#hbSun)"/>
           <g fill="#fff" opacity=".95"><ellipse cx="110" cy="46" rx="42" ry="14"/><ellipse cx="140" cy="36" rx="30" ry="14"/><ellipse cx="420" cy="30" rx="46" ry="13"/><ellipse cx="450" cy="22" rx="28" ry="12"/></g>
-          <path d="M0 170 Q120 110 250 160 T500 150 T720 150 L720 240 L0 240Z" fill="#9be77f"/>
-          <path d="M0 195 Q180 165 360 192 T720 185 L720 240 L0 240Z" fill="url(#hbGrass)"/>
-          <g><rect x="38" y="118" width="12" height="52" rx="4" fill="#8b5a2b"/><circle cx="44" cy="108" r="30" fill="#2fb344"/><circle cx="62" cy="122" r="20" fill="#3ec95a"/><circle cx="26" cy="124" r="18" fill="#27a03b"/></g>
-          <g><rect x="668" y="124" width="11" height="48" rx="4" fill="#8b5a2b"/><circle cx="674" cy="112" r="28" fill="#ff9ecb"/><circle cx="692" cy="126" r="18" fill="#ffb8da"/><circle cx="656" cy="128" r="17" fill="#ff86bd"/></g>
+          <path d="M0 175 Q120 115 250 165 T500 155 T720 155 L720 250 L0 250Z" fill="#9be77f"/>
+          <path d="M0 200 Q180 170 360 198 T720 190 L720 250 L0 250Z" fill="url(#hbGrass)"/>
+          <g><rect x="38" y="122" width="12" height="54" rx="4" fill="#8b5a2b"/><circle cx="44" cy="112" r="30" fill="#2fb344"/><circle cx="62" cy="126" r="20" fill="#3ec95a"/><circle cx="26" cy="128" r="18" fill="#27a03b"/></g>
+          <g><rect x="668" y="128" width="11" height="50" rx="4" fill="#8b5a2b"/><circle cx="674" cy="116" r="28" fill="#ff9ecb"/><circle cx="692" cy="130" r="18" fill="#ffb8da"/><circle cx="656" cy="132" r="17" fill="#ff86bd"/></g>
           <g id="hb-flowers"></g>
           <g id="hb-coins"></g>
           <g fill="#ef233c"><rect x="322" y="34" width="22" height="7" rx="2"/><rect x="329.5" y="26.5" width="7" height="22" rx="2"/></g>
           <!-- germ -->
           <g id="hb-spikes"></g>
-          <circle cx="575" cy="164" r="30" fill="url(#hbGerm)"/>
-          <circle cx="564" cy="157" r="8" fill="#fff"/><circle cx="586" cy="157" r="8" fill="#fff"/>
-          <circle cx="562" cy="158" r="4" fill="#111"/><circle cx="584" cy="158" r="4" fill="#111"/>
-          <circle cx="554" cy="170" r="4.5" fill="#ff9aa8" opacity=".75"/><circle cx="596" cy="170" r="4.5" fill="#ff9aa8" opacity=".75"/>
-          <path d="M562 174 Q575 188 588 174Z" fill="#4a1478"/><ellipse cx="575" cy="180" rx="5" ry="3.2" fill="#ff7aa8"/>
+          <circle cx="575" cy="170" r="30" fill="url(#hbGerm)"/>
+          <circle cx="564" cy="163" r="8" fill="#fff"/><circle cx="586" cy="163" r="8" fill="#fff"/>
+          <circle cx="562" cy="164" r="4" fill="#111"/><circle cx="584" cy="164" r="4" fill="#111"/>
+          <circle cx="554" cy="176" r="4.5" fill="#ff9aa8" opacity=".75"/><circle cx="596" cy="176" r="4.5" fill="#ff9aa8" opacity=".75"/>
+          <path d="M562 180 Q575 194 588 180Z" fill="#4a1478"/><ellipse cx="575" cy="186" rx="5" ry="3.2" fill="#ff7aa8"/>
           <!-- heroine -->
-          <path d="M214 62 C168 66 146 128 166 192 C174 212 190 216 197 205 C186 172 196 122 224 94Z" fill="#ffd75e"/><path d="M205 80 C176 96 166 140 176 186" fill="none" stroke="#fff3b0" stroke-width="4" stroke-linecap="round" opacity=".85"/><path d="M286 62 C332 66 354 128 334 192 C326 212 310 216 303 205 C314 172 304 122 276 94Z" fill="#ffd75e"/><path d="M295 80 C324 96 334 140 324 186" fill="none" stroke="#fff3b0" stroke-width="4" stroke-linecap="round" opacity=".85"/><circle cx="250" cy="80" r="33" fill="#f7c948"/><rect x="230" y="186" width="14" height="14" fill="#ffd2a8"/><rect x="256" y="186" width="14" height="14" fill="#ffd2a8"/><rect x="227" y="194" width="20" height="20" rx="6" fill="#ef233c"/><rect x="253" y="194" width="20" height="20" rx="6" fill="#ef233c"/><rect x="226" y="194" width="22" height="5" rx="2" fill="#fff"/><rect x="252" y="194" width="22" height="5" rx="2" fill="#fff"/><ellipse cx="236" cy="213" rx="16" ry="7" fill="#c1121f"/><ellipse cx="264" cy="213" rx="16" ry="7" fill="#c1121f"/><path d="M222 156 L278 156 L294 192 L206 192Z" fill="#2f5fe0"/><path d="M236 158 L230 192M250 158 L250 192M264 158 L270 192" stroke="#1d3fb0" stroke-width="2" fill="none"/><path d="M206 190 L294 190" stroke="#fff" stroke-width="2.5"/><rect x="224" y="114" width="52" height="46" rx="14" fill="#fff"/><rect x="224" y="152" width="52" height="7" rx="3" fill="#ef233c"/><path d="M212 120 Q250 112 288 120 L300 138 Q250 176 200 138Z" fill="#2f5fe0"/><path d="M204 136 Q250 170 296 136" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M209 129 Q250 163 291 129" fill="none" stroke="#fff" stroke-width="1.6"/><ellipse cx="242" cy="144" rx="9" ry="5" fill="#ef233c" transform="rotate(-22 242 144)"/><ellipse cx="258" cy="144" rx="9" ry="5" fill="#ef233c" transform="rotate(22 258 144)"/><circle cx="250" cy="144" r="3.6" fill="#c1121f"/><circle cx="250" cy="157" r="5.5" fill="#ffc82e" stroke="#c98200" stroke-width="1.2"/><circle cx="250" cy="157" r="2.4" fill="#ef233c"/><path d="M224 122 C210 120 200 110 197 96" stroke="#ffd2a8" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M212 118 C204 114 199 106 196 92" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/><ellipse cx="208" cy="116" rx="7" ry="3" fill="#ef233c" transform="rotate(35 208 116)"/><circle cx="195" cy="86" r="9" fill="#fff"/><path d="M276 124 C290 132 298 144 297 156" stroke="#ffd2a8" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M288 134 C294 142 297 150 297 160" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/><ellipse cx="288" cy="136" rx="7" ry="3" fill="#ef233c" transform="rotate(-30 288 136)"/><circle cx="297" cy="165" r="9" fill="#fff"/><circle cx="250" cy="86" r="30" fill="#ffd2a8"/><ellipse cx="238" cy="92" rx="6" ry="8.5" fill="#fff"/><ellipse cx="238" cy="92.5" rx="5" ry="7.5" fill="#2a6fd6"/><ellipse cx="238" cy="93" rx="2.6" ry="4.4" fill="#12307a"/><circle cx="236.2" cy="89.6" r="2" fill="#fff"/><circle cx="239.8" cy="95" r="0.9" fill="#fff"/><path d="M231 86 Q238 80 245 86" stroke="#4a2a12" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="262" cy="92" rx="6" ry="8.5" fill="#fff"/><ellipse cx="262" cy="92.5" rx="5" ry="7.5" fill="#2a6fd6"/><ellipse cx="262" cy="93" rx="2.6" ry="4.4" fill="#12307a"/><circle cx="260.2" cy="89.6" r="2" fill="#fff"/><circle cx="263.8" cy="95" r="0.9" fill="#fff"/><path d="M255 86 Q262 80 269 86" stroke="#4a2a12" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="230" cy="102" r="5" fill="#ff9aa8" opacity=".7"/><circle cx="270" cy="102" r="5" fill="#ff9aa8" opacity=".7"/><path d="M244 105 Q250 111 256 105" fill="#fff" stroke="#b3202a" stroke-width="1.8" stroke-linejoin="round"/><path d="M217 86 Q215 50 250 46 Q285 50 283 86 Q276 70 266 74 Q258 62 250 72 Q242 62 234 74 Q224 70 217 86Z" fill="#ffd75e"/><path d="M244 56 Q250 52 258 56" fill="none" stroke="#fff3b0" stroke-width="3" stroke-linecap="round"/><path d="M241 64 L250 54 L259 64Z" fill="#ffc82e"/><circle cx="250" cy="63" r="3.4" fill="#ef233c"/><circle cx="222" cy="46" r="14" fill="#ffd75e"/><circle cx="278" cy="46" r="14" fill="#ffd75e"/><path d="M215 40 Q220 34 227 37" fill="none" stroke="#fff3b0" stroke-width="3" stroke-linecap="round"/><path d="M271 37 Q278 34 284 40" fill="none" stroke="#fff3b0" stroke-width="3" stroke-linecap="round"/><ellipse cx="214.8" cy="61" rx="8.1" ry="4.5" fill="#ef233c" transform="rotate(-22 214.8 61)"/><ellipse cx="229.2" cy="61" rx="8.1" ry="4.5" fill="#ef233c" transform="rotate(22 229.2 61)"/><circle cx="222" cy="61" r="3.24" fill="#c1121f"/><ellipse cx="270.8" cy="61" rx="8.1" ry="4.5" fill="#ef233c" transform="rotate(-22 270.8 61)"/><ellipse cx="285.2" cy="61" rx="8.1" ry="4.5" fill="#ef233c" transform="rotate(22 285.2 61)"/><circle cx="278" cy="61" r="3.24" fill="#c1121f"/>
-          <g transform="translate(150 150)"><g class="bf-float"><ellipse class="bf-wing" cx="-7" cy="-2" rx="8" ry="11" fill="#ff7a00"/><ellipse class="bf-wing" cx="7" cy="-2" rx="8" ry="11" fill="#ffc233"/><rect x="-1.2" y="-9" width="2.4" height="18" rx="1.2" fill="#333"/></g></g><g transform="translate(372 168)"><g class="bf-float"><ellipse class="bf-wing" cx="-7" cy="-2" rx="8" ry="11" fill="#ff4fa3"/><ellipse class="bf-wing" cx="7" cy="-2" rx="8" ry="11" fill="#ffb3d9"/><rect x="-1.2" y="-9" width="2.4" height="18" rx="1.2" fill="#333"/></g></g><g transform="translate(540 104)"><g class="bf-float"><ellipse class="bf-wing" cx="-7" cy="-2" rx="8" ry="11" fill="#2ec5ff"/><ellipse class="bf-wing" cx="7" cy="-2" rx="8" ry="11" fill="#b8ecff"/><rect x="-1.2" y="-9" width="2.4" height="18" rx="1.2" fill="#333"/></g></g><g transform="translate(352 76)"><g class="bf-float"><ellipse class="bf-wing" cx="-7" cy="-2" rx="8" ry="11" fill="#a35bff"/><ellipse class="bf-wing" cx="7" cy="-2" rx="8" ry="11" fill="#e0c8ff"/><rect x="-1.2" y="-9" width="2.4" height="18" rx="1.2" fill="#333"/></g></g><g transform="translate(80 92)"><g class="bf-float"><ellipse class="bf-wing" cx="-7" cy="-2" rx="8" ry="11" fill="#ffe14d"/><ellipse class="bf-wing" cx="7" cy="-2" rx="8" ry="11" fill="#ff9f1c"/><rect x="-1.2" y="-9" width="2.4" height="18" rx="1.2" fill="#333"/></g></g><g transform="translate(660 168)"><g class="bf-float"><ellipse class="bf-wing" cx="-7" cy="-2" rx="8" ry="11" fill="#ff3b3b"/><ellipse class="bf-wing" cx="7" cy="-2" rx="8" ry="11" fill="#ffb0a0"/><rect x="-1.2" y="-9" width="2.4" height="18" rx="1.2" fill="#333"/></g></g>
+          <g transform="translate(0, 12)">
+            <path d="M214 62 C168 66 146 128 166 192 C174 212 190 216 197 205 C186 172 196 122 224 94Z" fill="#ffd75e"/><path d="M205 80 C176 96 166 140 176 186" fill="none" stroke="#fff3b0" stroke-width="4" stroke-linecap="round" opacity=".85"/><path d="M286 62 C332 66 354 128 334 192 C326 212 310 216 303 205 C314 172 304 122 276 94Z" fill="#ffd75e"/><path d="M295 80 C324 96 334 140 324 186" fill="none" stroke="#fff3b0" stroke-width="4" stroke-linecap="round" opacity=".85"/><circle cx="250" cy="80" r="33" fill="#f7c948"/><rect x="230" y="186" width="14" height="14" fill="#ffd2a8"/><rect x="256" y="186" width="14" height="14" fill="#ffd2a8"/><rect x="227" y="194" width="20" height="20" rx="6" fill="#ef233c"/><rect x="253" y="194" width="20" height="20" rx="6" fill="#ef233c"/><rect x="226" y="194" width="22" height="5" rx="2" fill="#fff"/><rect x="252" y="194" width="22" height="5" rx="2" fill="#fff"/><ellipse cx="236" cy="213" rx="16" ry="7" fill="#c1121f"/><ellipse cx="264" cy="213" rx="16" ry="7" fill="#c1121f"/><path d="M222 156 L278 156 L294 192 L206 192Z" fill="#2f5fe0"/><path d="M236 158 L230 192M250 158 L250 192M264 158 L270 192" stroke="#1d3fb0" stroke-width="2" fill="none"/><path d="M206 190 L294 190" stroke="#fff" stroke-width="2.5"/><rect x="224" y="114" width="52" height="46" rx="14" fill="#fff"/><rect x="224" y="152" width="52" height="7" rx="3" fill="#ef233c"/><path d="M212 120 Q250 112 288 120 L300 138 Q250 176 200 138Z" fill="#2f5fe0"/><path d="M204 136 Q250 170 296 136" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M209 129 Q250 163 291 129" fill="none" stroke="#fff" stroke-width="1.6"/><ellipse cx="242" cy="144" rx="9" ry="5" fill="#ef233c" transform="rotate(-22 242 144)"/><ellipse cx="258" cy="144" rx="9" ry="5" fill="#ef233c" transform="rotate(22 258 144)"/><circle cx="250" cy="144" r="3.6" fill="#c1121f"/><circle cx="250" cy="157" r="5.5" fill="#ffc82e" stroke="#c98200" stroke-width="1.2"/><circle cx="250" cy="157" r="2.4" fill="#ef233c"/><path d="M224 122 C210 120 200 110 197 96" stroke="#ffd2a8" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M212 118 C204 114 199 106 196 92" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/><ellipse cx="208" cy="116" rx="7" ry="3" fill="#ef233c" transform="rotate(35 208 116)"/><circle cx="195" cy="86" r="9" fill="#fff"/><path d="M276 124 C290 132 298 144 297 156" stroke="#ffd2a8" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M288 134 C294 142 297 150 297 160" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/><ellipse cx="288" cy="136" rx="7" ry="3" fill="#ef233c" transform="rotate(-30 288 136)"/><circle cx="297" cy="165" r="9" fill="#fff"/><circle cx="250" cy="86" r="30" fill="#ffd2a8"/><ellipse cx="238" cy="92" rx="6" ry="8.5" fill="#fff"/><ellipse cx="238" cy="92.5" rx="5" ry="7.5" fill="#2a6fd6"/><ellipse cx="238" cy="93" rx="2.6" ry="4.4" fill="#12307a"/><circle cx="236.2" cy="89.6" r="2" fill="#fff"/><circle cx="239.8" cy="95" r="0.9" fill="#fff"/><path d="M231 86 Q238 80 245 86" stroke="#4a2a12" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="262" cy="92" rx="6" ry="8.5" fill="#fff"/><ellipse cx="262" cy="92.5" rx="5" ry="7.5" fill="#2a6fd6"/><ellipse cx="262" cy="93" rx="2.6" ry="4.4" fill="#12307a"/><circle cx="260.2" cy="89.6" r="2" fill="#fff"/><circle cx="263.8" cy="95" r="0.9" fill="#fff"/><path d="M255 86 Q262 80 269 86" stroke="#4a2a12" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="230" cy="102" r="5" fill="#ff9aa8" opacity=".7"/><circle cx="270" cy="102" r="5" fill="#ff9aa8" opacity=".7"/><path d="M244 105 Q250 111 256 105" fill="#fff" stroke="#b3202a" stroke-width="1.8" stroke-linejoin="round"/><path d="M217 86 Q215 50 250 46 Q285 50 283 86 Q276 70 266 74 Q258 62 250 72 Q242 62 234 74 Q224 70 217 86Z" fill="#ffd75e"/><path d="M244 56 Q250 52 258 56" fill="none" stroke="#fff3b0" stroke-width="3" stroke-linecap="round"/><path d="M241 64 L250 54 L259 64Z" fill="#ffc82e"/><circle cx="250" cy="63" r="3.4" fill="#ef233c"/><circle cx="222" cy="46" r="14" fill="#ffd75e"/><circle cx="278" cy="46" r="14" fill="#ffd75e"/><path d="M215 40 Q220 34 227 37" fill="none" stroke="#fff3b0" stroke-width="3" stroke-linecap="round"/><path d="M271 37 Q278 34 284 40" fill="none" stroke="#fff3b0" stroke-width="3" stroke-linecap="round"/><ellipse cx="214.8" cy="61" rx="8.1" ry="4.5" fill="#ef233c" transform="rotate(-22 214.8 61)"/><ellipse cx="229.2" cy="61" rx="8.1" ry="4.5" fill="#ef233c" transform="rotate(22 229.2 61)"/><circle cx="222" cy="61" r="3.24" fill="#c1121f"/><ellipse cx="270.8" cy="61" rx="8.1" ry="4.5" fill="#ef233c" transform="rotate(-22 270.8 61)"/><ellipse cx="285.2" cy="61" rx="8.1" ry="4.5" fill="#ef233c" transform="rotate(22 285.2 61)"/><circle cx="278" cy="61" r="3.24" fill="#c1121f"/>
+          </g>
+          <g transform="translate(150 155)"><g class="bf-float"><ellipse class="bf-wing" cx="-7" cy="-2" rx="8" ry="11" fill="#ff7a00"/><ellipse class="bf-wing" cx="7" cy="-2" rx="8" ry="11" fill="#ffc233"/><rect x="-1.2" y="-9" width="2.4" height="18" rx="1.2" fill="#333"/></g></g><g transform="translate(372 172)"><g class="bf-float"><ellipse class="bf-wing" cx="-7" cy="-2" rx="8" ry="11" fill="#ff4fa3"/><ellipse class="bf-wing" cx="7" cy="-2" rx="8" ry="11" fill="#ffb3d9"/><rect x="-1.2" y="-9" width="2.4" height="18" rx="1.2" fill="#333"/></g></g><g transform="translate(540 108)"><g class="bf-float"><ellipse class="bf-wing" cx="-7" cy="-2" rx="8" ry="11" fill="#2ec5ff"/><ellipse class="bf-wing" cx="7" cy="-2" rx="8" ry="11" fill="#b8ecff"/><rect x="-1.2" y="-9" width="2.4" height="18" rx="1.2" fill="#333"/></g></g><g transform="translate(352 80)"><g class="bf-float"><ellipse class="bf-wing" cx="-7" cy="-2" rx="8" ry="11" fill="#a35bff"/><ellipse class="bf-wing" cx="7" cy="-2" rx="8" ry="11" fill="#e0c8ff"/><rect x="-1.2" y="-9" width="2.4" height="18" rx="1.2" fill="#333"/></g></g><g transform="translate(80 96)"><g class="bf-float"><ellipse class="bf-wing" cx="-7" cy="-2" rx="8" ry="11" fill="#ffe14d"/><ellipse class="bf-wing" cx="7" cy="-2" rx="8" ry="11" fill="#ff9f1c"/><rect x="-1.2" y="-9" width="2.4" height="18" rx="1.2" fill="#333"/></g></g><g transform="translate(660 172)"><g class="bf-float"><ellipse class="bf-wing" cx="-7" cy="-2" rx="8" ry="11" fill="#ff3b3b"/><ellipse class="bf-wing" cx="7" cy="-2" rx="8" ry="11" fill="#ffb0a0"/><rect x="-1.2" y="-9" width="2.4" height="18" rx="1.2" fill="#333"/></g></g>
         </svg>
       </div>
       <div class="brand-header">
         <div>
-          <span class="course-chip">BHS 405 Anatomy &amp; Physiology • Nursing Degree • Immunology</span>
+          <span class="course-chip">BHS 405 • Immunology</span>
           <h1>ImmunoSprint 3D</h1>
-          <p class="subtitle">3-Lane Nursing Immunology Endless Runner • 40 Clinical Questions • Live Leaderboard (50+ Players)</p>
+          <p class="subtitle">20 MCQ • Live Leaderboard</p>
         </div>
-        <button id="btn-open-rubric-start" class="btn-secondary" type="button">📘 Objectives &amp; Guide</button>
+        <button id="btn-open-rubric-start" class="btn-secondary" type="button">📘 Rules</button>
       </div>
 
       <div class="form-grid">
         <div class="field">
-          <label for="input-name">Student Name / ID (for 50+ Live Leaderboard)</label>
+          <label for="input-name">Student Name / ID</label>
           <input id="input-name" type="text" maxlength="28" placeholder="e.g. Aina - BSN042" />
         </div>
         <div class="field">
-          <label for="select-pace">Starting Pace</label>
+          <label for="select-pace">Pace</label>
           <select id="select-pace">
-            <option value="normal">Standard Clinical Pace</option>
-            <option value="brisk">Brisk Ward Pace</option>
+            <option value="normal">Standard Pace</option>
+            <option value="brisk">Brisk Pace</option>
           </select>
         </div>
       </div>
 
       <div class="btn-row">
         <button id="btn-start" class="btn-primary" type="button">▶ Start Sprint</button>
-        <button id="btn-view-lb-start" class="btn-secondary" type="button">🏆 Live Leaderboard</button>
+        <button id="btn-view-lb-start" class="btn-secondary" type="button">🏆 Leaderboard</button>
       </div>
 
       <div class="info-box">
-        <h3>Quick Controls &amp; Rules</h3>
+        <h3>Controls &amp; Rules</h3>
         <ul>
-          <li><strong>Move / Jump / Slide:</strong> Swipe Left/Right/Up/Down on phone, use Arrow keys on laptop, or tap the bottom buttons.</li>
-          <li><strong>Obstacles:</strong> Jump over barriers &amp; bio-hazards (Up/Swipe Up), slide under droplet arches (Down/Swipe Down), switch lanes past pathogen clusters, and collect Antibody Orbs.</li>
-          <li><strong>Threat recovery:</strong> A correct Question Gate answer or every 3 Antibody Orbs pushes the pathogen back one step.</li>
-          <li><strong>Question Gates (~every 15s):</strong> The run pauses while you read and pick a lane within <strong>12s</strong> for <strong>x2 Score</strong> + <strong>3s Immune Shield</strong>. Two consecutive hits end the run, with <strong>1 second-chance revive</strong> question.</li>
+          <li><strong>Move / Jump / Slide:</strong> Swipe, use Arrow keys, or tap bottom buttons.</li>
+          <li><strong>Question Gate:</strong> Tap an answer card (or pick a lane within 12s) to continue for x2 Score + 3s Shield.</li>
+          <li><strong>Safe Lane:</strong> Correct answers clear the path ahead and every 3 Orbs push threats back.</li>
         </ul>
       </div>
     </div>
@@ -397,40 +402,24 @@
     </div>
   </div>
 
-  <!-- BHS 405 OBJECTIVES, NAVIGATION & RUBRIC GUIDE MODAL -->
+  <!-- GUIDE MODAL -->
   <div id="guide-overlay" class="overlay hidden">
     <div class="modal-card">
       <div class="brand-header">
         <div>
-          <span class="course-chip">BHS 405 Assessment Alignment</span>
-          <h2 style="margin:4px 0 0;">Learning Objectives, Rules &amp; Navigation</h2>
+          <span class="course-chip">BHS 405</span>
+          <h2 style="margin:4px 0 0;">Rules &amp; Controls</h2>
         </div>
         <button id="btn-close-guide" class="btn-secondary" type="button">✕ Close</button>
       </div>
 
       <div class="info-box">
-        <h3>1. Subject &amp; Learning Objectives (Immunology for Nursing)</h3>
+        <h3>How to Play</h3>
         <ul>
-          <li><strong>Subject:</strong> BHS 405 Anatomy &amp; Physiology — Immunology (Innate &amp; Adaptive Immunity, Cells, Antibodies, and Nursing Care).</li>
-          <li><strong>Objective 1:</strong> Differentiate innate defenses (skin, mucous membranes, secretions, phagocytes, NK cells, cytokines, complement) from adaptive immunity (CD4+ helper T-cells, CD8+ cytotoxic T-cells, B-cells, immunoglobulins IgG/IgM/IgA/IgE/IgD, memory cells).</li>
-          <li><strong>Objective 2:</strong> Apply immunological principles to nursing practice in infection control, vaccination, autoimmune disorders (SLE, rheumatoid arthritis, type 1 diabetes), and allergies/hypersensitivity including anaphylaxis.</li>
-        </ul>
-      </div>
-
-      <div class="info-box">
-        <h3>2. How to Navigate &amp; Play</h3>
-        <ul>
-          <li><strong>Start:</strong> Enter your name/ID on the start screen and tap <em>Start Sprint</em> (no account registration required; permanent open access).</li>
-          <li><strong>Controls:</strong> Swipe Left/Right to switch lanes, Swipe Up or tap ⬆ to jump, Swipe Down or tap ⬇ to slide (or use Arrow keys on desktop).</li>
-          <li><strong>Scoring &amp; Revive:</strong> Hit the lane with the right answer within 12s for x2 score + 3s shield. After 2 consecutive obstacle hits, answer 1 question to revive once before viewing final results and the live leaderboard.</li>
-          <li><strong>Threat recovery:</strong> Correct gate answers and every 3 Antibody Orbs step the threat level back down.</li>
-        </ul>
-      </div>
-
-      <div class="info-box">
-        <h3>3. Clinical Takeaways Covered (40 Questions: 26 MCQ, 7 True/False, 7 Matching)</h3>
-        <ul>
-          <li><strong>Visual, Auditory &amp; Kinesthetic Learning:</strong> 3D spatial lane choices, synthesized Web Audio cues, and concise clinical rationales after each gate.</li>
+          <li><strong>Start:</strong> Enter your name/ID and tap <em>Start Sprint</em>.</li>
+          <li><strong>Controls:</strong> Swipe Left/Right to switch lanes, Swipe Up or tap Jump, Swipe Down or tap Slide (or use Arrow keys).</li>
+          <li><strong>Question Gates:</strong> Tap an answer card (or pick a lane within 12s) to continue immediately for x2 score + 3s shield.</li>
+          <li><strong>Threat Recovery:</strong> Correct answers clear obstacles ahead, and every 3 Antibody Orbs push threats back.</li>
         </ul>
       </div>
     </div>
@@ -469,34 +458,11 @@
       ["Which nursing measure is vital when caring for an immunocompromised patient?", "Strict hand hygiene, isolation & infection control", "Allowing visitors with active respiratory symptoms", "Discontinuing infection precautions after 1 hour", "Nurses prevent infection in immunocompromised patients through hand hygiene, isolation, and stewardship."],
       ["How does vaccination support nursing health promotion in the community?", "Induces adaptive immunity & memory for lasting defense", "Replaces the need for hand hygiene in hospitals", "Destroys all innate phagocytes permanently", "Vaccines stimulate immune memory so the body responds quickly and effectively upon exposure."],
       ["What occurs in autoimmune disorders such as lupus or rheumatoid arthritis?", "Immune defenses mistakenly attack healthy self-tissues", "The body produces zero lymphocytes from birth", "Skin barriers become thick enough to block oxygen", "Autoimmune disorders occur when the immune system targets the body's own healthy tissues."],
-      ["A patient shows signs of anaphylaxis after a drug. What is the nurse's priority?", "Administer epinephrine promptly & protect airway", "Delay treatment for 2 hours to observe mild rash", "Give oral fiber supplements before airway check", "Prompt epinephrine and emergency support are critical to protect patient safety in anaphylaxis."],
-      ["How does the immune system maintain surveillance and homeostasis beyond infection?", "Clearing abnormal/cancer cells, debris & aiding repair", "Preventing all tissue healing after minor cuts", "Storing excess calcium inside B-cell nuclei", "Immune surveillance removes threats including cancer cells, clears debris, and supports tissue repair."],
-      ["Which statement accurately reflects IgD among the five antibody classes?", "Its physiological function is less fully understood", "It is the primary antibody in mucosal secretions", "It is the first antibody made in acute allergy", "IgD is listed among immunoglobulins, with its function not yet fully understood."],
-      ["Which group contains only phagocytic cells of the innate immune system?", "Macrophages, neutrophils & dendritic cells", "IgG, IgM & IgA antibodies", "Mucous membranes, tears & stomach acid", "Macrophages, neutrophils, and dendritic cells are phagocytes that engulf and destroy pathogens."],
-      ["Which condition is an autoimmune disorder requiring nursing education & monitoring?", "Type 1 diabetes", "Mechanical bone fracture", "Normal sweat gland cooling", "Lupus, rheumatoid arthritis, and type 1 diabetes are autoimmune disorders covered in nursing care."],
-      ["What role do interleukins play in the innate immune response?", "Cytokine signaling that coordinates immune activity", "Forming keratin scales on the outer skin", "Directly lysing red blood cells in all patients", "Interleukins are cytokines—signaling molecules that coordinate immune responses."],
-      ["Which practice supports antimicrobial stewardship in nursing care?", "Appropriate infection control & prudent antimicrobial use", "Using antibiotics indiscriminately for every viral sniffle", "Skipping hand hygiene between high-risk patients", "Infection control and antimicrobial stewardship are key nursing responsibilities protecting patients."]
+      ["A patient shows signs of anaphylaxis after a drug. What is the nurse's priority?", "Administer epinephrine promptly & protect airway", "Delay treatment for 2 hours to observe mild rash", "Give oral fiber supplements before airway check", "Prompt epinephrine and emergency support are critical to protect patient safety in anaphylaxis."]
     ];
 
-    const TF_ROWS = [
-      ["True or False: Skin, mucous membranes, and stomach acid are part of innate defense.", true, "Skin and mucous membranes act as physical barriers, while secretions/acid have antimicrobial effects."],
-      ["True or False: CD8+ cytotoxic T-cells primarily secrete antibodies into plasma.", false, "B-cells produce antibodies; CD8+ cytotoxic T-cells directly kill infected or cancerous cells."],
-      ["True or False: CD4+ helper T-cells coordinate responses by activating other immune cells.", true, "Helper T-cells (CD4+) orchestrate immune responses by activating other immune cells."],
-      ["True or False: IgE antibodies are involved in allergic reactions.", true, "IgE is the antibody class associated with allergic reactions and hypersensitivities."],
-      ["True or False: Innate immunity is slower than adaptive immunity and relies on memory cells.", false, "Innate immunity is rapid and non-specific; adaptive immunity is slower initially and builds memory."],
-      ["True or False: Memory cells allow faster response upon re-exposure to the same pathogen.", true, "Memory cells persist after initial exposure for a rapid, effective response on re-exposure."],
-      ["True or False: Immunology is irrelevant to nursing care in allergies and autoimmunity.", false, "Immunology is vital for infection control, vaccination, autoimmune disorders, and allergies."]
-    ];
-
-    const MATCH_ROWS = [
-      ["Match function to component: 'First antibody produced in an immune response'", "IgM", "IgA", "NK Cell", "IgM is the first antibody produced during an immune response."],
-      ["Match function to component: 'Protects mucosal surfaces'", "IgA", "IgE", "Neutrophil", "IgA protects mucosal surfaces against invading pathogens."],
-      ["Match role to component: 'Phagocyte that engulfs and destroys pathogens'", "Macrophage", "IgD", "CD4+ Helper T", "Macrophages are phagocytes that engulf and destroy pathogens."],
-      ["Match role to component: 'Releases cytotoxic substances to kill infected/cancer cells'", "NK Cell", "IgM", "Gastric Acid", "Natural killer (NK) cells release cytotoxic substances to eliminate infected or cancerous cells."],
-      ["Match clinical scenario to nursing action: 'Immediate emergency drug for anaphylaxis'", "Epinephrine", "IgA Secretion", "Memory B-Cell", "Epinephrine is administered promptly in severe allergic reactions / anaphylaxis."],
-      ["Match condition to category: 'Chronic autoimmune joint inflammation'", "Rheumatoid Arthritis", "Tear Lysozyme", "Acute Vaccination", "Rheumatoid arthritis is an autoimmune disorder involving self-directed immune damage."],
-      ["Match role to molecule: 'Signaling proteins like interferons & interleukins'", "Cytokines", "Skin Barrier", "CD8+ T-Cell", "Cytokines such as interferons and interleukins coordinate immune signaling."]
-    ];
+    const TF_ROWS = [];
+    const MATCH_ROWS = [];
 
     const QUESTIONS_BANK = [
       ...MCQ_ROWS.map(([question, a, b, c, explanation]) => ({ type: "MCQ", question, options: [a, b, c], correctIndex: 0, explanation })),
@@ -507,7 +473,7 @@
     ].map((q, i) => ({ id: i + 1, ...q }));
 
     // =========================================================================
-    // 3. WEB AUDIO SOUND SYNTHESIZER (WITH RELIABLE RESUME & BGM LIFECYCLE)
+    // 3. WEB AUDIO SOUND SYNTHESIZER (MENU BGM + GAMEPLAY BGM)
     // =========================================================================
     class SoundEngine {
       constructor() {
@@ -517,6 +483,7 @@
         this.bgmStep = 0;
         this.bgmStarting = false;
         this.bgmToken = 0;
+        this.currentMode = null; // "menu" | "game"
       }
 
       ensure() {
@@ -530,31 +497,47 @@
         return Promise.resolve();
       }
 
-      async startBgm() {
-        if (this.muted || this.bgmTimer || this.bgmStarting) return;
+      async startBgm(mode = "game") {
+        if (this.muted) return;
+        if (this.bgmTimer && this.currentMode === mode) return;
+        this.stopBgm();
+        this.currentMode = mode;
         this.bgmStarting = true;
         const token = this.bgmToken;
         await Promise.race([this.ensure(), new Promise((done) => setTimeout(done, 600))]);
-        if (token !== this.bgmToken) return;
+        if (token !== this.bgmToken || this.muted || this.currentMode !== mode) return;
         this.bgmStarting = false;
-        if (this.muted || !this.ctx) return;
+        if (!this.ctx) return;
 
-        const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00];
+        const isMenu = mode === "menu";
+        const notes = isMenu
+          ? [392.00, 440.00, 493.88, 587.33, 493.88, 440.00, 392.00, 329.63]
+          : [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00];
+        const intervalMs = isMenu ? 420 : 300;
+        const toneDur = isMenu ? 0.32 : 0.24;
+        const waveType = isMenu ? "triangle" : "sine";
+        const vol = isMenu ? 0.026 : 0.034;
+
         const tick = () => {
-          if (this.muted || !this.ctx) return;
+          if (this.muted || !this.ctx || this.currentMode !== mode) return;
           if (this.ctx.state !== "running") { this.ensure(); return; }
           const freq = notes[this.bgmStep % notes.length];
           this.bgmStep += 1;
-          this.playTone(freq, freq * 1.01, 0.24, "sine", 0.032);
+          this.playTone(freq, freq * 1.008, toneDur, waveType, vol);
         };
         this.bgmStep = 0;
-        this.bgmTimer = setInterval(tick, 320);
+        this.bgmTimer = setInterval(tick, intervalMs);
         tick();
+      }
+
+      startMenuBgm() {
+        return this.startBgm("menu");
       }
 
       stopBgm() {
         this.bgmToken += 1;
         this.bgmStarting = false;
+        this.currentMode = null;
         if (this.bgmTimer) {
           clearInterval(this.bgmTimer);
           this.bgmTimer = null;
@@ -566,7 +549,9 @@
         if (this.muted) {
           this.stopBgm();
         } else if (typeof gameState !== "undefined" && gameState === "playing") {
-          this.startBgm();
+          this.startBgm("game");
+        } else {
+          this.startBgm("menu");
         }
       }
 
@@ -1208,8 +1193,12 @@
 
     optEls.forEach((el, idx) => {
       bindTap(el, () => {
-        sound.startBgm();
+        sound.startBgm("game");
         setLaneDirect(idx);
+        if (activeGate && !activeGate.resolved) {
+          evaluateGateAnswer(activeGate);
+          updateHud();
+        }
       });
     });
 
@@ -1319,7 +1308,7 @@
       touchEl.style.display = "flex";
       gameState = "playing";
       updateHud();
-      sound.startBgm();
+      sound.startBgm("game");
     }
 
     // =========================================================================
@@ -1375,10 +1364,10 @@
       else triggerSlide();
     }, { passive: true });
 
-    bindTap(document.getElementById("btn-left"), () => { sound.startBgm(); moveLane(-1); });
-    bindTap(document.getElementById("btn-right"), () => { sound.startBgm(); moveLane(1); });
-    bindTap(document.getElementById("btn-jump"), () => { sound.startBgm(); triggerJump(); });
-    bindTap(document.getElementById("btn-slide"), () => { sound.startBgm(); triggerSlide(); });
+    bindTap(document.getElementById("btn-left"), () => { sound.startBgm("game"); moveLane(-1); });
+    bindTap(document.getElementById("btn-right"), () => { sound.startBgm("game"); moveLane(1); });
+    bindTap(document.getElementById("btn-jump"), () => { sound.startBgm("game"); triggerJump(); });
+    bindTap(document.getElementById("btn-slide"), () => { sound.startBgm("game"); triggerSlide(); });
 
     // =========================================================================
     // 8. QUESTION GATE, THREAT RECOVERY, REVIVE & END-OF-RUN FLOW
@@ -1504,7 +1493,7 @@
             touchEl.style.display = "flex";
             hudEl.style.display = "flex";
             gameState = "playing";
-            sound.startBgm();
+            sound.startBgm("game");
             showFeedback("✅ Revived with 3s Shield!", true);
             showRationale(qObj.explanation);
             updateHud();
@@ -1773,6 +1762,7 @@
     bindTap(document.getElementById("btn-home"), () => {
       endOverlay.classList.add("hidden");
       startOverlay.classList.remove("hidden");
+      sound.startMenuBgm();
     });
 
     bindTap(document.getElementById("btn-view-lb-start"), async () => {
@@ -1805,21 +1795,29 @@
 
     (function buildCover() {
       const fl = document.getElementById("hb-flowers"), co = document.getElementById("hb-coins"), sp = document.getElementById("hb-spikes");
-      if (fl) fl.innerHTML = [[24,222,"#ffd60a"],[90,214,"#ff2d3d"],[122,222,"#ffd60a"],[154,212,"#ff5fa2"],[186,224,"#3d7bff"],[300,226,"#3d7bff"],[330,218,"#ff2d3d"],[362,224,"#ffd60a"],[394,214,"#3d7bff"],[432,224,"#ff5fa2"],[470,216,"#ff2d3d"],[504,224,"#ffd60a"],[600,214,"#3d7bff"],[632,224,"#ff5fa2"],[664,216,"#ff2d3d"]]
+      if (fl) fl.innerHTML = [[24,226,"#ffd60a"],[90,218,"#ff2d3d"],[122,226,"#ffd60a"],[154,216,"#ff5fa2"],[186,228,"#3d7bff"],[300,230,"#3d7bff"],[330,222,"#ff2d3d"],[362,228,"#ffd60a"],[394,218,"#3d7bff"],[432,228,"#ff5fa2"],[470,220,"#ff2d3d"],[504,228,"#ffd60a"],[600,218,"#3d7bff"],[632,228,"#ff5fa2"],[664,220,"#ff2d3d"]]
         .map(([x, y, c]) => `<path d="M${x} ${y}v16" stroke="#2e8b2e" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x}" cy="${y}" r="2.8" fill="${c === "#ffd60a" ? "#ff8a00" : "#ffd60a"}"/>`).join("");
-      if (co) co.innerHTML = [[420, 122], [462, 96], [504, 122]]
+      if (co) co.innerHTML = [[420, 126], [462, 100], [504, 126]]
         .map(([x, y]) => `<g class="hb-coin"><ellipse cx="${x}" cy="${y}" rx="15" ry="17" fill="url(#hbCoin)" stroke="#c98200" stroke-width="2"/><path d="M${x - 5} ${y}h10M${x} ${y - 5}v10" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></g>`).join("");
       if (sp) {
         let h = "";
         for (let i = 0; i < 12; i++) {
           const a = (i / 12) * Math.PI * 2;
-          const x = 575 + Math.cos(a) * 30, y = 164 + Math.sin(a) * 30, x2 = 575 + Math.cos(a) * 41, y2 = 164 + Math.sin(a) * 41;
+          const x = 575 + Math.cos(a) * 30, y = 170 + Math.sin(a) * 30, x2 = 575 + Math.cos(a) * 41, y2 = 170 + Math.sin(a) * 41;
           h += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#8a2fd0" stroke-width="5" stroke-linecap="round"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="5" fill="#ffd23f"/>`;
         }
         sp.innerHTML = h;
       }
     })();
-    ["pointerup", "touchend", "click", "keydown"].forEach((ev) => window.addEventListener(ev, () => sound.ensure(), { passive: true }));
+
+    ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach((ev) => window.addEventListener(ev, () => {
+      sound.ensure().then(() => {
+        if (!sound.muted) {
+          if (gameState === "playing") sound.startBgm("game");
+          else if (!startOverlay.classList.contains("hidden")) sound.startMenuBgm();
+        }
+      });
+    }, { passive: true }));
 
     document.getElementById("touch-controls").addEventListener("contextmenu", (e) => e.preventDefault());
 
@@ -1828,7 +1826,8 @@
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) sound.stopBgm();
-      else if (gameState === "playing") sound.startBgm();
+      else if (gameState === "playing") sound.startBgm("game");
+      else if (!startOverlay.classList.contains("hidden")) sound.startMenuBgm();
     });
 
     (function warmUp() {
