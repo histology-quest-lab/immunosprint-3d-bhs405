@@ -1150,7 +1150,7 @@
     let gameState = "menu";
     let isPaused = false;
     let playerName = "Nursing Student";
-    let baseSpeed = 6.5, speed = 6.5;
+    let baseSpeed = 10.5, speed = 10.5;
     let distance = 0, score = 0, orbsCount = 0, correctCount = 0, answeredCount = 0;
 
     let currentLane = 1;
@@ -1161,6 +1161,8 @@
     let consecutiveHits = 0;
     let x2Timer = 0, shieldTimer = 0;
     let orbRecoveryCount = 0;
+    let safeLaneAfterAnswer = -1;
+    let safeLaneTimer = 0;
 
     let spawnTimer = 0, questionIntervalTimer = 0, runTime = 0, walkCycle = 0;
     let reviveUsed = false;
@@ -1291,13 +1293,14 @@
       playerName = rawName || "Nursing Student";
       safeSet("bhs405_last_student", playerName);
 
-      baseSpeed = document.getElementById("select-pace").value === "brisk" ? 8.5 : 6.5;
+      baseSpeed = document.getElementById("select-pace").value === "brisk" ? 13.5 : 10.5;
       speed = baseSpeed;
 
       distance = 0; score = 0; orbsCount = 0; correctCount = 0; answeredCount = 0;
       currentLane = 1; playerY = 0; vy = 0;
       isJumping = false; isSliding = false; slideTimer = 0;
       threatLevel = 0; consecutiveHits = 0; x2Timer = 0; shieldTimer = 0; orbRecoveryCount = 0;
+      safeLaneAfterAnswer = -1; safeLaneTimer = 0;
       spawnTimer = 0.6; questionIntervalTimer = 0; runTime = 0;
       questionTimer = 0;
       reviveUsed = false;
@@ -1418,9 +1421,17 @@
         shieldTimer = 3.0;
         score += 200 * mult;
         consecutiveHits = 0;
+        safeLaneAfterAnswer = currentLane;
+        safeLaneTimer = 4.0;
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          if (obstacles[i].z > -45 && obstacles[i].z < 8) {
+            scene.remove(obstacles[i].mesh);
+            obstacles.splice(i, 1);
+          }
+        }
         const recovered = recoverThreat();
         sound.correct();
-        showFeedback(`✅ Correct! x2 + Shield${recovered ? " · Threat down" : ""}`, true);
+        showFeedback(`✅ Correct! Clear lane + x2 + Shield${recovered ? " · Threat down" : ""}`, true);
         showRationale(qObj.explanation);
         pop(PILLS.score); pop(PILLS.x2); pop(PILLS.shield);
       } else {
@@ -1429,7 +1440,7 @@
       qPanel.style.display = "none";
       scene.remove(gateObj.group);
       if (activeGate === gateObj) activeGate = null;
-      spawnTimer = Math.max(spawnTimer, 1.0);
+      spawnTimer = Math.max(spawnTimer, 2.0);
     }
 
     function recoverThreat() {
@@ -1627,6 +1638,10 @@
 
           if (x2Timer > 0) x2Timer = Math.max(0, x2Timer - dt);
           if (shieldTimer > 0) shieldTimer = Math.max(0, shieldTimer - dt);
+          if (safeLaneTimer > 0) {
+            safeLaneTimer = Math.max(0, safeLaneTimer - dt);
+            if (safeLaneTimer === 0) safeLaneAfterAnswer = -1;
+          }
           player.shieldMesh.visible = shieldTimer > 0;
 
           player.group.position.x += (LANE_X[currentLane] - player.group.position.x) * Math.min(1, dt * 14);
@@ -1660,7 +1675,10 @@
           if (spawnTimer <= 0 && !activeGate) {
             const kinds = ["jump", "slide", "lane"];
             const kind = kinds[Math.floor(Math.random() * kinds.length)];
-            const lane = Math.floor(Math.random() * 3);
+            let lane = Math.floor(Math.random() * 3);
+            if (safeLaneTimer > 0 && lane === safeLaneAfterAnswer) {
+              lane = (lane + 1) % 3;
+            }
             obstacles.push(makeObstacle(kind, lane, -54));
             const orbLane = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
             orbs.push(makeOrb(orbLane, -58));
