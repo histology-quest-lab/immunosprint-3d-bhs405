@@ -1148,6 +1148,7 @@
     const GATE_CLEAR_ZONE_Z = -12;
 
     let gameState = "menu";
+let isPaused = false;
     let playerName = "Nursing Student";
     let baseSpeed = 4.5, speed = 4.5;
     let distance = 0, score = 0, orbsCount = 0, correctCount = 0, answeredCount = 0;
@@ -1165,6 +1166,8 @@
     let reviveUsed = false;
     let questionDeck = [], deckIndex = 0;
     let toastTimeout = null;
+const QUESTION_TIME_LIMIT = 12;
+let questionTimer = 0;
 
     let lastTapTime = 0;
     function bindTap(el, handler) {
@@ -1210,8 +1213,8 @@
       return q;
     }
 
-    const TOAST_MS = 1600;
-    const RATIONALE_MS = 4000;
+    const TOAST_MS = 2400;
+    const RATIONALE_MS = 6500;
     const rationaleCard = document.getElementById("rationale-card");
     let rationaleTimeout = null;
 
@@ -1267,7 +1270,7 @@
       playerName = rawName || "Nursing Student";
       safeSet("bhs405_last_student", playerName);
 
-      baseSpeed = document.getElementById("select-pace").value === "brisk" ? 15.5 : 13.5;
+      baseSpeed = document.getElementById("select-pace").value === "brisk" ? 6.5 : 4.5;
       speed = baseSpeed;
 
       distance = 0; score = 0; orbsCount = 0; correctCount = 0; answeredCount = 0;
@@ -1367,9 +1370,8 @@
 
       activeGate = makeQuestionGate(qObj, GATE_SPAWN_Z);
       qTypeBadge.textContent = qObj.type;
-      qProgress.textContent = `Gate #${answeredCount + 1} • Pick Correct Lane`;
-      qText.textContent = qObj.question;
-
+      questionTimer = QUESTION_TIME_LIMIT;
+qProgress.textContent = `Gate #${answeredCount + 1} • ${Math.ceil(questionTimer)}s`;
       const laneLabels = ["Left", "Center", "Right"];
       qObj.shuffledOptions.forEach((opt, idx) => {
         optEls[idx].innerHTML = `<strong>${laneLabels[idx]}</strong> <span>${escapeHtml(opt.text)}</span>`;
@@ -1666,6 +1668,17 @@
         if (activeGate && gameState === "playing") {
           activeGate.z += speed * dt;
           activeGate.group.position.z = activeGate.z;
+if (!activeGate.resolved) {
+  questionTimer -= dt;
+  qProgress.textContent = `Gate #${answeredCount + 1} • ${Math.max(0, Math.ceil(questionTimer))}s`;
+  if (questionTimer <= 0) {
+    activeGate.resolved = true;
+    answeredCount++;
+    const correctOptionText = activeGate.questionObj.shuffledOptions[activeGate.questionObj.shuffledCorrectLane].text;
+    applyObstacleOrWrongPenalty(`Time up! Answer: ${correctOptionText}`, activeGate.questionObj.explanation);
+    qPanel.style.display = "none";
+  }
+}
 
           if (!activeGate.resolved && activeGate.z >= -0.4) {
             activeGate.resolved = true;
