@@ -102,6 +102,11 @@
     }
     .brand-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .course-chip { display: inline-block; background: #e0f2fe; color: #0369a1; font-weight: 800; font-size: 12px; padding: 5px 12px; border-radius: 999px; margin-bottom: 6px; }
+    .champion-banner {
+      display: none; text-align: center; background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 2px solid #f59e0b; color: #78350f; border-radius: 16px; padding: 10px 14px;
+      font-weight: 900; font-size: 16px; margin-bottom: 10px; box-shadow: 0 6px 18px rgba(245,158,11,0.2);
+    }
     h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); color: var(--ink); }
     .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 12px 0; }
@@ -329,7 +334,7 @@
         <div>
           <span class="course-chip">NRS414 • Immunology</span>
           <h1>ImmunoSprint 3D</h1>
-          <p class="subtitle">20 MCQ • Live Leaderboard</p>
+          <p class="subtitle">20 MCQ Challenge • Live Leaderboard</p>
         </div>
         <button id="btn-open-rubric-start" class="btn-secondary" type="button">📘 Rules</button>
       </div>
@@ -357,7 +362,7 @@
         <h3>Controls &amp; Rules</h3>
         <ul>
           <li><strong>Move / Jump / Slide:</strong> Swipe, use Arrow keys, or tap bottom buttons.</li>
-          <li><strong>Question Gate:</strong> Tap an answer card (or pick a lane within 12s) to continue for x2 Score + 3s Shield.</li>
+          <li><strong>20 Question Gates:</strong> Complete all 20 immunology gates (12s each) for x2 Score + 3s Shield and earn Champion status.</li>
           <li><strong>Safe Lane:</strong> Correct answers clear the path ahead and every 3 Orbs push threats back.</li>
         </ul>
       </div>
@@ -381,6 +386,7 @@
   <div id="end-overlay" class="overlay hidden">
     <div class="modal-card">
       <span class="course-chip">NRS414 Immunology</span>
+      <div id="champion-banner" class="champion-banner">👑 CHAMPION — All 20 Immunology Gates Completed!</div>
       <h2 id="end-title" style="margin:4px 0;">Mission Summary</h2>
       <div id="end-summary">
         <div id="end-stars" class="stars">⭐⭐⭐</div>
@@ -388,7 +394,7 @@
           <div class="stat-card"><div id="stat-score" class="stat-val">0</div><div class="stat-lbl">Final Score</div></div>
           <div class="stat-card"><div id="stat-dist" class="stat-val">0m</div><div class="stat-lbl">Distance</div></div>
           <div class="stat-card"><div id="stat-orbs" class="stat-val">0</div><div class="stat-lbl">Antibody Orbs</div></div>
-          <div class="stat-card"><div id="stat-acc" class="stat-val">0/0</div><div class="stat-lbl">Correct Gates</div></div>
+          <div class="stat-card"><div id="stat-acc" class="stat-val">0/20</div><div class="stat-lbl">Correct Gates</div></div>
         </div>
       </div>
 
@@ -427,7 +433,7 @@
         <ul>
           <li><strong>Start:</strong> Enter your name/ID and tap <em>Start Sprint</em>.</li>
           <li><strong>Controls:</strong> Swipe Left/Right to switch lanes, Swipe Up or tap Jump, Swipe Down or tap Slide (or use Arrow keys).</li>
-          <li><strong>Question Gates:</strong> Tap an answer card (or pick a lane within 12s) to continue immediately for x2 score + 3s shield.</li>
+          <li><strong>20 Question Gates:</strong> Tap an answer card (or pick a lane within 12s). Completing all 20 gates finishes the run with Champion status.</li>
           <li><strong>Threat Recovery:</strong> Correct answers clear obstacles ahead, and every 3 Antibody Orbs push threats back.</li>
         </ul>
       </div>
@@ -481,8 +487,10 @@
       ...MATCH_ROWS.map(([question, a, b, c, explanation]) => ({ type: "MATCHING", question, options: [a, b, c], correctIndex: 0, explanation }))
     ].map((q, i) => ({ id: i + 1, ...q }));
 
+    const MAX_QUESTIONS = Math.min(20, QUESTIONS_BANK.length);
+
     // =========================================================================
-    // 3. WEB AUDIO SOUND SYNTHESIZER (MENU BGM + GAMEPLAY BGM)
+    // 3. WEB AUDIO SOUND SYNTHESIZER (MENU BGM + GAMEPLAY BGM + CHAMPION FANFARE)
     // =========================================================================
     class SoundEngine {
       constructor() {
@@ -493,6 +501,7 @@
         this.bgmStarting = false;
         this.bgmToken = 0;
         this.currentMode = null; // "menu" | "game"
+        this.victoryTimers = [];
       }
 
       ensure() {
@@ -506,10 +515,16 @@
         return Promise.resolve();
       }
 
+      clearVictoryFanfare() {
+        this.victoryTimers.forEach((id) => clearTimeout(id));
+        this.victoryTimers = [];
+      }
+
       async startBgm(mode = "game") {
         if (this.muted) return;
+        this.clearVictoryFanfare();
         if (this.bgmTimer && this.currentMode === mode) return;
-        this.stopBgm();
+        this.stopBgm(true);
         this.currentMode = mode;
         this.bgmStarting = true;
         const token = this.bgmToken;
@@ -518,21 +533,29 @@
         this.bgmStarting = false;
         if (!this.ctx) return;
 
+        // Melodi lebih ceria dan bertenaga untuk Menu & Larian 3D
         const isMenu = mode === "menu";
-        const notes = isMenu
-          ? [392.00, 440.00, 493.88, 587.33, 493.88, 440.00, 392.00, 329.63]
-          : [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00];
-        const intervalMs = isMenu ? 420 : 300;
-        const toneDur = isMenu ? 0.32 : 0.24;
-        const waveType = isMenu ? "triangle" : "sine";
-        const vol = isMenu ? 0.026 : 0.034;
+        const melody = isMenu
+          ? [523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 659.25, 523.25]
+          : [523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 783.99];
+        const bass = isMenu
+          ? [261.63, 0, 196.00, 0, 220.00, 0, 196.00, 0]
+          : [261.63, 329.63, 392.00, 329.63, 220.00, 293.66, 329.63, 392.00];
+        const intervalMs = isMenu ? 340 : 230;
+        const toneDur = isMenu ? 0.28 : 0.19;
+        const waveType = isMenu ? "triangle" : "triangle";
+        const leadVol = isMenu ? 0.032 : 0.038;
+        const bassVol = isMenu ? 0.022 : 0.028;
 
         const tick = () => {
           if (this.muted || !this.ctx || this.currentMode !== mode) return;
           if (this.ctx.state !== "running") { this.ensure(); return; }
-          const freq = notes[this.bgmStep % notes.length];
+          const idx = this.bgmStep % melody.length;
+          const leadFreq = melody[idx];
+          const bassFreq = bass[idx];
           this.bgmStep += 1;
-          this.playTone(freq, freq * 1.008, toneDur, waveType, vol);
+          if (leadFreq > 0) this.playTone(leadFreq, leadFreq * 1.006, toneDur, waveType, leadVol);
+          if (bassFreq > 0) this.playTone(bassFreq, bassFreq, toneDur * 0.9, "sine", bassVol);
         };
         this.bgmStep = 0;
         this.bgmTimer = setInterval(tick, intervalMs);
@@ -543,14 +566,43 @@
         return this.startBgm("menu");
       }
 
-      stopBgm() {
+      stopBgm(keepFanfare = false) {
         this.bgmToken += 1;
         this.bgmStarting = false;
         this.currentMode = null;
+        if (!keepFanfare) this.clearVictoryFanfare();
         if (this.bgmTimer) {
           clearInterval(this.bgmTimer);
           this.bgmTimer = null;
         }
+      }
+
+      async playChampionFanfare() {
+        if (this.muted) return;
+        this.stopBgm(true);
+        this.clearVictoryFanfare();
+        await Promise.race([this.ensure(), new Promise((done) => setTimeout(done, 500))]);
+        if (this.muted || !this.ctx) return;
+
+        // Fanfare kemenangan juara: C5 - E5 - G5 - C6 (tahan) - G5 - C6
+        const notes = [
+          { freq: 523.25, delay: 0, dur: 0.16, vol: 0.09, bass: 130.81 },
+          { freq: 659.25, delay: 150, dur: 0.16, vol: 0.09, bass: 164.81 },
+          { freq: 783.99, delay: 300, dur: 0.18, vol: 0.10, bass: 196.00 },
+          { freq: 1046.50, delay: 480, dur: 0.42, vol: 0.12, bass: 261.63 },
+          { freq: 783.99, delay: 920, dur: 0.16, vol: 0.09, bass: 196.00 },
+          { freq: 1046.50, delay: 1100, dur: 0.58, vol: 0.13, bass: 261.63 }
+        ];
+
+        notes.forEach((n) => {
+          const id = setTimeout(() => {
+            if (this.muted || !this.ctx) return;
+            this.playTone(n.freq, n.freq * 1.004, n.dur, "triangle", n.vol);
+            this.playTone(n.freq * 0.5, n.freq * 0.5, n.dur, "sine", n.vol * 0.65);
+            if (n.bass) this.playTone(n.bass, n.bass, n.dur, "sine", 0.06);
+          }, n.delay);
+          this.victoryTimers.push(id);
+        });
       }
 
       setMuted(muteState) {
@@ -559,6 +611,8 @@
           this.stopBgm();
         } else if (typeof gameState !== "undefined" && gameState === "playing") {
           this.startBgm("game");
+        } else if (typeof gameState !== "undefined" && gameState === "ended" && !endOverlay.classList.contains("hidden")) {
+          this.playChampionFanfare();
         } else {
           this.startBgm("menu");
         }
@@ -1128,6 +1182,7 @@
     const reviveOverlay = document.getElementById("revive-overlay");
     const endOverlay = document.getElementById("end-overlay");
     const guideOverlay = document.getElementById("guide-overlay");
+    const championBanner = document.getElementById("champion-banner");
 
     const qPanel = document.getElementById("question-panel");
     const qTypeBadge = document.getElementById("q-type-badge");
@@ -1221,7 +1276,7 @@
     }
 
     function buildShuffledDeck() {
-      return shuffleArray(QUESTIONS_BANK).map((q) => {
+      return shuffleArray(QUESTIONS_BANK.slice(0, MAX_QUESTIONS)).map((q) => {
         const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
         const shuffledOpts = shuffleArray(indexed);
         return { ...q, shuffledOptions: shuffledOpts, shuffledCorrectLane: shuffledOpts.findIndex((o) => o.isCorrect) };
@@ -1229,10 +1284,8 @@
     }
 
     function nextQuestion() {
-      if (deckIndex > 0 && deckIndex % questionDeck.length === 0) questionDeck = buildShuffledDeck();
-      const q = questionDeck[deckIndex % questionDeck.length];
-      deckIndex++;
-      return q;
+      if (deckIndex >= questionDeck.length) return null;
+      return questionDeck[deckIndex++];
     }
 
     const TOAST_MS = 2400;
@@ -1382,8 +1435,9 @@
     // 8. QUESTION GATE, THREAT RECOVERY, REVIVE & END-OF-RUN FLOW
     // =========================================================================
     function spawnQuestionGate() {
-      if (activeGate) return;
+      if (activeGate || answeredCount >= MAX_QUESTIONS) return;
       const qObj = nextQuestion();
+      if (!qObj) return;
 
       for (let i = obstacles.length - 1; i >= 0; i--) {
         if (obstacles[i].z < GATE_CLEAR_ZONE_Z) { scene.remove(obstacles[i].mesh); obstacles.splice(i, 1); }
@@ -1396,7 +1450,7 @@
       qTypeBadge.textContent = qObj.type;
       qText.textContent = qObj.question;
       questionTimer = QUESTION_TIME_LIMIT;
-      qProgress.textContent = `Gate #${answeredCount + 1} • ${Math.ceil(questionTimer)}s`;
+      qProgress.textContent = `Gate ${answeredCount + 1}/${MAX_QUESTIONS} • ${Math.ceil(questionTimer)}s`;
       const laneLabels = ["Left", "Center", "Right"];
       qObj.shuffledOptions.forEach((opt, idx) => {
         optEls[idx].innerHTML = `<strong>${laneLabels[idx]}</strong> <span>${escapeHtml(opt.text)}</span>`;
@@ -1439,6 +1493,10 @@
       scene.remove(gateObj.group);
       if (activeGate === gateObj) activeGate = null;
       spawnTimer = Math.max(spawnTimer, 2.0);
+
+      if (gameState === "playing" && answeredCount >= MAX_QUESTIONS) {
+        finalizeRun();
+      }
     }
 
     function recoverThreat() {
@@ -1471,20 +1529,22 @@
       qPanel.style.display = "none";
       touchEl.style.display = "none";
       hideRationale();
-      if (!reviveUsed) openReviveModal();
+      const fallbackQ = QUESTIONS_BANK[(answeredCount) % MAX_QUESTIONS];
+      if (!reviveUsed && fallbackQ) openReviveModal(fallbackQ);
       else finalizeRun();
     }
 
-    function openReviveModal() {
+    function openReviveModal(qObj) {
       gameState = "revive";
       reviveUsed = true;
-      const qObj = nextQuestion();
+      const indexed = qObj.options.map((text, idx) => ({ text, isCorrect: idx === qObj.correctIndex }));
+      const shuffledOpts = shuffleArray(indexed);
 
       document.getElementById("revive-q-text").textContent = qObj.question;
       const optsContainer = document.getElementById("revive-options");
       optsContainer.innerHTML = "";
 
-      qObj.shuffledOptions.forEach((opt) => {
+      shuffledOpts.forEach((opt) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "revive-option";
@@ -1530,28 +1590,43 @@
       hudEl.style.display = "none";
       touchEl.style.display = "none";
       hideRationale();
+      clearWorldEntities();
 
       const finalScore = Math.round(score);
       const finalDist = Math.round(distance);
+      const completedAll20 = answeredCount >= MAX_QUESTIONS;
       const stars = finalScore >= 1200 ? "⭐⭐⭐" : finalScore >= 500 ? "⭐⭐" : "⭐";
 
-      document.getElementById("end-title").textContent = "Mission Summary";
+      championBanner.style.display = completedAll20 ? "block" : "none";
+      championBanner.textContent = "👑 CHAMPION — All 20 Immunology Gates Completed!";
+      document.getElementById("end-title").textContent = completedAll20 ? "Champion — Mission Complete!" : "Mission Summary";
       document.getElementById("end-summary").style.display = "block";
       document.getElementById("end-stars").textContent = stars;
       document.getElementById("stat-score").textContent = finalScore.toLocaleString();
       document.getElementById("stat-dist").textContent = `${finalDist}m`;
       document.getElementById("stat-orbs").textContent = orbsCount;
-      document.getElementById("stat-acc").textContent = `${correctCount}/${answeredCount}`;
+      document.getElementById("stat-acc").textContent = `${correctCount}/${MAX_QUESTIONS}`;
 
       const entry = {
         name: playerName, score: finalScore, distance: finalDist,
-        orbs: orbsCount, correct: correctCount, answered: answeredCount, ts: Date.now()
+        orbs: orbsCount, correct: correctCount, answered: answeredCount,
+        champion: completedAll20, ts: Date.now()
       };
 
       const saveRes = await submitScoreToLeaderboard(entry);
       const lbData = await fetchLeaderboardScores();
+      const isTopRank = lbData.rows && lbData.rows.length > 0 && lbData.rows[0].ts === entry.ts;
+      if (isTopRank) {
+        championBanner.style.display = "block";
+        championBanner.textContent = "👑 COHORT CHAMPION (#1 Score) — NRS414!";
+        document.getElementById("end-title").textContent = "Cohort Champion!";
+      }
       renderLeaderboard(lbData.rows, saveRes.mode === "firebase" ? lbData.mode : saveRes.mode);
       endOverlay.classList.remove("hidden");
+
+      if (completedAll20 || isTopRank) {
+        sound.playChampionFanfare();
+      }
     }
 
     function renderLeaderboard(rows, mode = "local") {
@@ -1568,10 +1643,10 @@
       }
       tbody.innerHTML = rows.slice(0, 25).map((r, i) => `
         <tr>
-          <td><strong>#${i + 1}</strong></td>
+          <td><strong>${i === 0 ? "👑 #1" : `#${i + 1}`}</strong></td>
           <td>${escapeHtml(r.name || "Student")}</td>
           <td><strong>${Number(r.score || 0).toLocaleString()}</strong></td>
-          <td>${r.correct || 0}/${r.answered || 0}</td>
+          <td>${r.correct || 0}/${MAX_QUESTIONS}</td>
           <td>${r.distance || 0}m</td>
         </tr>`).join("");
     }
@@ -1684,7 +1759,7 @@
           }
 
           questionIntervalTimer += dt;
-          if (questionIntervalTimer >= 15 && !activeGate) {
+          if (questionIntervalTimer >= 15 && !activeGate && answeredCount < MAX_QUESTIONS) {
             questionIntervalTimer = 0;
             spawnQuestionGate();
           }
@@ -1745,7 +1820,7 @@
         if (activeGate && gameState === "playing") {
           if (!activeGate.resolved) {
             questionTimer -= dt;
-            qProgress.textContent = `Gate #${answeredCount + 1} • ${Math.max(0, Math.ceil(questionTimer))}s`;
+            qProgress.textContent = `Gate ${answeredCount + 1}/${MAX_QUESTIONS} • ${Math.max(0, Math.ceil(questionTimer))}s`;
             if (questionTimer <= 0) {
               evaluateGateAnswer(activeGate);
             }
@@ -1777,6 +1852,7 @@
     bindTap(document.getElementById("btn-view-lb-start"), async () => {
       const lbData = await fetchLeaderboardScores();
       renderLeaderboard(lbData.rows, lbData.mode);
+      championBanner.style.display = "none";
       document.getElementById("end-title").textContent = "Cohort Leaderboard";
       document.getElementById("end-summary").style.display = "none";
       endOverlay.classList.remove("hidden");
